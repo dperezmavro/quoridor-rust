@@ -1,5 +1,3 @@
-use macroquad::miniquad::native::apple::frameworks::Sel;
-
 /// `Config` contains information for connecting to an LLM
 pub struct Config {
     endpoint: String,
@@ -20,6 +18,11 @@ impl Config {
     pub fn endpoint(&self) -> reqwest::Url {
         self.endpoint.parse().expect("invalid url")
     }
+
+    /// Returns the current model
+    pub fn model(&self) -> &dyn Model {
+        self.model.as_ref()
+    }
 }
 
 impl Default for Config {
@@ -31,8 +34,13 @@ impl Default for Config {
     }
 }
 
-trait Model {
+/// Trait to represent a model
+pub trait Model {
+    /// Returns the name of a model
     fn model(&self) -> &str;
+
+    /// Returns a formatted JSON body for the particular model
+    fn request_body(&self, state: &str) -> String;
 }
 
 struct D3_1Nano2b {
@@ -50,5 +58,9 @@ impl D3_1Nano2b {
 impl Model for D3_1Nano2b {
     fn model(&self) -> &str {
         &self.model
+    }
+
+    fn request_body(&self, state: &str) -> String {
+        String::from("state")
     }
 }

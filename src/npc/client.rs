@@ -1,7 +1,5 @@
 use crate::npc::config::Config;
-use macroquad::miniquad::native::macos::run;
 use reqwest::Url;
-use serde_json::json;
 
 /// Used for managing the communication with the LLM
 pub struct Client {
@@ -17,8 +15,8 @@ impl Client {
     pub async fn ask_model(&self) {
         let req = self
             .reqwest_cl
-            .post(self.url())
-            .body(String::from(""))
+            .post(self.config.endpoint())
+            .body(self.config.model().request_body(""))
             .build()
             .expect("Failed to build request");
 
@@ -29,7 +27,7 @@ impl Client {
             .expect("Failed to execute request");
 
         if !res.status().is_success() {
-            panic!("Failed to request {}",res.status());
+            panic!("Failed to request {}", res.status());
         }
     }
 
