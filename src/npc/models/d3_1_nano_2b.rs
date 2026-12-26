@@ -61,7 +61,7 @@ impl Model for D3_1Nano2b {
 
         println!("got response: {:?}", response);
 
-        Move::PlayerAdvance(Position { x: 0, y: 0 })
+        Move::from(response.answers.best_action.choice)
     }
 }
 
