@@ -8,3 +8,5 @@ pub mod config;
 
 /// The client used to connect to the LLMs
 pub mod client;
+pub mod models;
+pub mod model;
