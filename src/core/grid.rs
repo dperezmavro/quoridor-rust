@@ -99,8 +99,11 @@ impl Grid {
         positions_for_exploring.insert(p.position);
 
         while !positions_for_exploring.is_empty() {
-            let curr_pos =
-                positions_for_exploring.iter().cloned().next().unwrap();
+            let curr_pos = positions_for_exploring
+                .iter()
+                .cloned()
+                .next()
+                .expect("empty positions_for_exploring");
             if visited.contains(&curr_pos) {
                 continue;
             }
@@ -127,10 +130,14 @@ impl Grid {
     fn pop_last_wall(&mut self, b: &Wall) {
         match b.orientation {
             Orientation::Horizontal => {
-                self.horizontal_walls.pop().unwrap();
+                self.horizontal_walls
+                    .pop()
+                    .expect("unable to post last wall from horizontal_walls");
             }
             Orientation::Vertical => {
-                self.vertical_walls.pop().unwrap();
+                self.vertical_walls
+                    .pop()
+                    .expect("unable to post last wall from vertical_walls");
             }
         };
     }
@@ -302,14 +309,14 @@ mod tests {
             TestCase(NUM_TILES - 2, NUM_TILES - 1, 3),
         ];
 
-        tests.iter().for_each(|t| {
+        for t in tests.iter() {
             let grid = Grid::new();
             let result = grid.get_reachable_neighbour_positions(&Position {
                 x: t.0,
                 y: t.1,
             });
             assert_eq!(t.2 as usize, result.len());
-        });
+        }
     }
 
     #[test]
@@ -458,7 +465,7 @@ mod tests {
             ),
         ];
 
-        tests.iter().for_each(|t| {
+        for t in tests.iter() {
             let mut g = Grid::new();
             t.0.iter().for_each(|wall| {
                 assert!(g.can_place_wall(&t.1, &t.2, *wall), "{:?}", wall);
@@ -469,7 +476,7 @@ mod tests {
 
             assert!(g.can_player_reach_goal(&t.1), "player 1 {:?}", t.1);
             assert!(g.can_player_reach_goal(&t.2), "player 2 {:?}", t.2);
-        });
+        }
     }
 
     #[test]
@@ -484,14 +491,16 @@ mod tests {
             Wall::new(Placement::new(4, 6), Orientation::Vertical),
         ];
         let mut g = Grid::new();
-        walls.iter().for_each(|wall| match wall.orientation {
-            Orientation::Horizontal => {
-                g.horizontal_walls.push(*wall);
+        for wall in walls.iter() {
+            match wall.orientation {
+                Orientation::Horizontal => {
+                    g.horizontal_walls.push(*wall);
+                }
+                Orientation::Vertical => {
+                    g.vertical_walls.push(*wall);
+                }
             }
-            Orientation::Vertical => {
-                g.vertical_walls.push(*wall);
-            }
-        });
+        }
 
         // test players can reach from end
         let mut p1 = Player::new(String::from("t"), PlayerId::One);
@@ -542,14 +551,16 @@ mod tests {
             Wall::new(Placement::new(4, 6), Orientation::Vertical),
         ];
         let mut g = Grid::new();
-        walls.iter().for_each(|wall| match wall.orientation {
-            Orientation::Horizontal => {
-                g.horizontal_walls.push(*wall);
+        for wall in walls.iter() {
+            match wall.orientation {
+                Orientation::Horizontal => {
+                    g.horizontal_walls.push(*wall);
+                }
+                Orientation::Vertical => {
+                    g.vertical_walls.push(*wall);
+                }
             }
-            Orientation::Vertical => {
-                g.vertical_walls.push(*wall);
-            }
-        });
+        }
 
         // test players can't reach from start
         let p1 = Player::new(String::from("t"), PlayerId::One);

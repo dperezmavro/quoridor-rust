@@ -107,8 +107,7 @@ mod tests {
     use crate::core::player::Player;
     use crate::ui::text_panel::*;
     use crate::ui::ui_handler::UIHandler;
-    use macroquad::color::Color;
-    use macroquad::prelude::TextParams;
+    use macroquad::{color::Color, math, prelude::TextParams};
 
     struct MockUiHandler {}
 
@@ -164,8 +163,8 @@ mod tests {
             _font_size: u16,
             _font_scale: f32,
             _rotation: f32,
-        ) -> macroquad::math::Vec2 {
-            macroquad::math::Vec2 { x: 0.0, y: 0.0 }
+        ) -> math::Vec2 {
+            math::Vec2 { x: 0.0, y: 0.0 }
         }
     }
 

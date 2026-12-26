@@ -73,7 +73,7 @@ where
     fn drop(&mut self) {
         println!(
             "Game launcher dropped, saving file: {}",
-            self.sfm.save_file(self.game_rounds_state.clone())
+            self.sfm.save_file(&self.game_rounds_state)
         );
     }
 }
@@ -119,8 +119,10 @@ where
                 if ui.is_mouse_button_pressed()
                     && grs.borrow_mut().game.can_add_wall(*b)
                 {
-                    let wall_placed =
-                        grs.borrow_mut().game.process_move(Move::PlaceWall(*b));
+                    let wall_placed = grs
+                        .borrow_mut()
+                        .game
+                        .process_move(&Move::PlaceWall(*b));
                     if wall_placed {
                         walls.push(*b);
                     }
@@ -139,7 +141,7 @@ where
                 if ui.is_mouse_button_pressed() {
                     grs.borrow_mut()
                         .game
-                        .process_move(Move::PlayerAdvance(*pos));
+                        .process_move(&Move::PlayerAdvance(*pos));
                 }
             }
             // anything else isn't drawable
@@ -158,8 +160,8 @@ mod tests {
     use super::*;
     use crate::core::player::Player;
     use crate::core::player_id::PlayerId;
-    use macroquad::color::Color;
     use macroquad::prelude::{TextParams, Vec2};
+    use macroquad::{color::Color, math, text};
     use std::cell::RefCell;
     use std::collections::VecDeque;
     use std::io::Write;
@@ -224,11 +226,11 @@ mod tests {
         fn get_text_center(
             &self,
             _text: impl AsRef<str>,
-            _font: Option<&macroquad::text::Font>,
+            _font: Option<&text::Font>,
             _font_size: u16,
             _font_scale: f32,
             _rotation: f32,
-        ) -> macroquad::math::Vec2 {
+        ) -> math::Vec2 {
             Vec2 { x: 0.0, y: 0.0 }
         }
     }
@@ -266,7 +268,7 @@ mod tests {
         ]));
         mui.click_coordinates = click_coordinates;
 
-        let q_cli = crate::cli::QuoridorCli {
+        let q_cli = QuoridorCli {
             save_file: None,
             load_file: None,
             play_against_computer: false,
@@ -436,7 +438,7 @@ mod tests {
         ]));
         mui.click_coordinates = click_coordinates;
 
-        let q_cli = crate::cli::QuoridorCli {
+        let q_cli = QuoridorCli {
             save_file: None,
             load_file: None,
             play_against_computer: false,

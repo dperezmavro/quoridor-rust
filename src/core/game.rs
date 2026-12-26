@@ -161,8 +161,8 @@ impl Game {
         self.p1.is_there(p) || self.p2.is_there(p)
     }
 
-    pub fn place_wall(&mut self, b: Wall) -> bool {
-        self.grid.place_wall(&self.p1, &self.p2, b)
+    pub fn place_wall(&mut self, w: Wall) -> bool {
+        self.grid.place_wall(&self.p1, &self.p2, w)
     }
 
     pub fn get_player_turn(&self) -> PlayerId {
@@ -184,7 +184,7 @@ impl Game {
         (self.p1.remaining_walls, self.p2.remaining_walls)
     }
 
-    pub fn process_move(&mut self, m: Move) -> bool {
+    pub fn process_move(&mut self, m: &Move) -> bool {
         if self.state != GameState::GameOngoing {
             return false;
         }
@@ -202,15 +202,15 @@ impl Game {
                 }
 
                 curr_player.consume_wall();
-                self.place_wall(wall);
+                self.place_wall(*wall);
             }
             Move::PlayerAdvance(pos) => {
-                let is_move_valid = self.get_player_options().contains(&pos);
+                let is_move_valid = self.get_player_options().contains(pos);
                 if !is_move_valid {
                     return false;
                 }
 
-                let was_winning_move = self.move_player(pos);
+                let was_winning_move = self.move_player(*pos);
                 if was_winning_move {
                     self.state =
                         GameState::GameFinished(self.get_player_turn());
@@ -321,14 +321,14 @@ mod test {
 
         assert_eq!(One, g.player_turn);
 
-        assert!(g.process_move(Move::PlaceWall(Wall::new(
+        assert!(g.process_move(&Move::PlaceWall(Wall::new(
             Placement::new(2, 1),
             Orientation::Horizontal,
         ))));
 
         assert_eq!(Two, g.player_turn);
 
-        assert!(g.process_move(Move::PlaceWall(Wall::new(
+        assert!(g.process_move(&Move::PlaceWall(Wall::new(
             Placement::new(2, 1),
             Orientation::Horizontal,
         ))));
@@ -344,7 +344,7 @@ mod test {
         assert_eq!(NUM_WALLS, wall_counts.0);
         assert_eq!(NUM_WALLS, wall_counts.1);
 
-        assert!(g.process_move(Move::PlaceWall(Wall::new(
+        assert!(g.process_move(&Move::PlaceWall(Wall::new(
             Placement::new(2, 1),
             Orientation::Horizontal,
         ))));
@@ -353,7 +353,7 @@ mod test {
         assert_eq!(NUM_WALLS - 1, wall_counts.0);
         assert_eq!(NUM_WALLS, wall_counts.1);
 
-        assert!(g.process_move(Move::PlaceWall(Wall::new(
+        assert!(g.process_move(&Move::PlaceWall(Wall::new(
             Placement::new(2, 1),
             Orientation::Horizontal,
         ))));
@@ -372,7 +372,7 @@ mod test {
             assert!(g.p1.has_remaining_walls(), "remaining: {}", wall_counts.0);
             assert!(g.p2.has_remaining_walls(), "remaining: {}", wall_counts.1);
             for i in [0, 2, 4, 6] {
-                assert!(g.process_move(Move::PlaceWall(Wall::new(
+                assert!(g.process_move(&Move::PlaceWall(Wall::new(
                     Placement::new(i, col),
                     Orientation::Horizontal
                 ))));
@@ -385,7 +385,7 @@ mod test {
         assert!(!g.p1.has_remaining_walls(), "remaining: {}", wall_counts.0);
         assert!(!g.p2.has_remaining_walls(), "remaining: {}", wall_counts.1);
 
-        assert!(!g.process_move(Move::PlaceWall(Wall::new(
+        assert!(!g.process_move(&Move::PlaceWall(Wall::new(
             Placement::new(6, 6),
             Orientation::Horizontal
         ))));
@@ -393,7 +393,7 @@ mod test {
         assert!(!g.p1.has_remaining_walls());
         assert!(!g.p2.has_remaining_walls());
 
-        assert!(!g.process_move(Move::PlaceWall(Wall::new(
+        assert!(!g.process_move(&Move::PlaceWall(Wall::new(
             Placement::new(6, 6),
             Orientation::Horizontal
         ))));
@@ -452,15 +452,15 @@ mod test {
         let mut g = setup_new_game();
 
         // illegal moves
-        assert!(!g.process_move(Move::PlayerAdvance(Position::new(0, 0))));
-        assert!(!g.process_move(Move::PlayerAdvance(Position::new(0, 1))));
+        assert!(!g.process_move(&Move::PlayerAdvance(Position::new(0, 0))));
+        assert!(!g.process_move(&Move::PlayerAdvance(Position::new(0, 1))));
 
         // player 1 move forward
-        assert!(g.process_move(Move::PlayerAdvance(Position::new(4, 1))));
+        assert!(g.process_move(&Move::PlayerAdvance(Position::new(4, 1))));
 
         // player 2 move forward
         assert!(
-            g.process_move(Move::PlayerAdvance(Position::new(4, 7))),
+            g.process_move(&Move::PlayerAdvance(Position::new(4, 7))),
             "player turn {:?}, {:?}",
             g.get_player_turn(),
             g.p2,
@@ -533,7 +533,7 @@ mod test {
             Position { x: 5, y: 5 },
         ];
 
-        assert!(g.process_move(Move::PlaceWall(Wall::new(
+        assert!(g.process_move(&Move::PlaceWall(Wall::new(
             Placement::new(4, 4),
             Orientation::Horizontal
         ))));
@@ -590,7 +590,7 @@ mod test {
         g.p1.position = Position::new(6, 1);
         g.p2.position = Position::new(6, 2);
 
-        assert!(g.process_move(Move::PlaceWall(Wall::new(
+        assert!(g.process_move(&Move::PlaceWall(Wall::new(
             Placement::new(6, 0),
             Orientation::Horizontal,
         ))));
@@ -616,7 +616,7 @@ mod test {
         g.p1.position = Position::new(5, 2);
         g.p2.position = Position::new(6, 2);
 
-        assert!(g.process_move(Move::PlaceWall(Wall::new(
+        assert!(g.process_move(&Move::PlaceWall(Wall::new(
             Placement::new(2, 4),
             Orientation::Vertical,
         ))));
@@ -642,7 +642,7 @@ mod test {
         g.p1.position = Position::new(6, 1);
         g.p2.position = Position::new(6, 2);
 
-        assert!(g.process_move(Move::PlaceWall(Wall::new(
+        assert!(g.process_move(&Move::PlaceWall(Wall::new(
             Placement::new(6, 0),
             Orientation::Horizontal,
         ))));
@@ -668,7 +668,7 @@ mod test {
         g.p1.position = Position::new(6, 2);
         g.p2.position = Position::new(5, 2);
 
-        assert!(g.process_move(Move::PlaceWall(Wall::new(
+        assert!(g.process_move(&Move::PlaceWall(Wall::new(
             Placement::new(2, 6),
             Orientation::Vertical,
         ))));
@@ -702,12 +702,12 @@ mod test {
         let mut g = setup_new_game();
         g.p1.remaining_walls = 1;
 
-        assert!(g.process_move(Move::PlaceWall(Wall::new(
+        assert!(g.process_move(&Move::PlaceWall(Wall::new(
             Placement::new(5, 1),
             Orientation::Horizontal
         ))));
 
-        assert!(g.process_move(Move::PlaceWall(Wall::new(
+        assert!(g.process_move(&Move::PlaceWall(Wall::new(
             Placement::new(5, 2),
             Orientation::Horizontal
         ))));
@@ -716,7 +716,7 @@ mod test {
             Placement::new(5, 3),
             Orientation::Horizontal
         )));
-        assert!(!g.process_move(Move::PlaceWall(Wall::new(
+        assert!(!g.process_move(&Move::PlaceWall(Wall::new(
             Placement::new(5, 3),
             Orientation::Horizontal
         ))));
@@ -726,19 +726,19 @@ mod test {
     fn test_game_finishes() {
         let mut g = setup_new_game();
 
-        assert!(g.process_move(Move::PlayerAdvance(Position {
+        assert!(g.process_move(&Move::PlayerAdvance(Position {
             x: g.p1.position.x + 1,
             ..g.p1.position
         })),);
 
-        assert!(g.process_move(Move::PlayerAdvance(Position {
+        assert!(g.process_move(&Move::PlayerAdvance(Position {
             x: g.p2.position.x - 1,
             ..g.p2.position
         })),);
 
         for i in 0..=6 {
             assert!(
-                g.process_move(Move::PlayerAdvance(Position {
+                g.process_move(&Move::PlayerAdvance(Position {
                     y: g.p1.position.y + 1,
                     ..g.p1.position
                 })),
@@ -746,7 +746,7 @@ mod test {
             );
 
             assert!(
-                g.process_move(Move::PlayerAdvance(Position {
+                g.process_move(&Move::PlayerAdvance(Position {
                     y: g.p2.position.y - 1,
                     ..g.p2.position
                 })),
@@ -754,12 +754,12 @@ mod test {
             );
         }
 
-        assert!(g.process_move(Move::PlayerAdvance(Position {
+        assert!(g.process_move(&Move::PlayerAdvance(Position {
             y: g.p1.position.y + 1,
             ..g.p1.position
         })));
 
-        assert!(!g.process_move(Move::PlayerAdvance(Position {
+        assert!(!g.process_move(&Move::PlayerAdvance(Position {
             y: g.p2.position.y - 1,
             ..g.p2.position
         })));

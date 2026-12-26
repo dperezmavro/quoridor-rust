@@ -49,12 +49,15 @@ pub struct SaveFileManager {
 impl SaveFileManager {
     pub fn new() -> Self {
         Self {
-            fs: PhysicalFS::new(std::env::home_dir().unwrap()).into(),
+            fs: PhysicalFS::new(
+                std::env::home_dir().expect("unable to find home dir"),
+            )
+            .into(),
         }
     }
 
     /// Saves to disk
-    pub fn save_file(&self, grs: Rc<RefCell<GameRoundsState>>) -> String {
+    pub fn save_file(&self, grs: &Rc<RefCell<GameRoundsState>>) -> String {
         let sf: SaveFile = SaveFile {
             p1_score: grs.borrow().p1_score,
             p2_score: grs.borrow().p2_score,
@@ -67,24 +70,31 @@ impl SaveFileManager {
             walls: grs.borrow().game.grid.walls(),
         };
 
-        let json_str = serde_json::to_string(&sf).unwrap();
-        let final_path = self.fs.join(SAVE_FILE_NAME).unwrap();
+        let json_str =
+            serde_json::to_string(&sf).expect("JSON serialization failed");
+        let final_path = self
+            .fs
+            .join(SAVE_FILE_NAME)
+            .expect("failed to construct path");
 
         final_path
             .create_file()
-            .unwrap()
+            .expect("failed to create save file")
             .write_all(json_str.as_bytes())
-            .unwrap();
+            .expect("failed to write to save file");
         String::from(final_path.as_str())
     }
 
     /// Reads a game
     pub fn load_file(&self, p: String) -> SaveFile {
-        let final_path = self.fs.join(p).unwrap();
+        let final_path = self.fs.join(p).expect("failed to join paths");
         println!("Loading file from: {:?}", final_path.as_str());
 
-        let res = final_path.read_to_string().unwrap();
-        serde_json::from_str::<SaveFile>(&res).unwrap()
+        let res = final_path
+            .read_to_string()
+            .expect("Failed to construct path");
+        serde_json::from_str::<SaveFile>(&res)
+            .expect("Failed to load save file")
     }
 }
 
@@ -106,7 +116,7 @@ mod test {
 
         let grs_cc = Rc::new(RefCell::new(grs));
 
-        let location = sfm.save_file(grs_cc);
+        let location = sfm.save_file(&grs_cc);
         assert_eq!(format!("/{SAVE_FILE_NAME}"), location.as_str());
     }
 
@@ -136,7 +146,7 @@ mod test {
         };
 
         let grs_cc = Rc::new(RefCell::new(grs));
-        let location = sfm.save_file(grs_cc);
+        let location = sfm.save_file(&grs_cc);
         let res = sfm.load_file(location);
 
         assert_eq!(sf, res);
