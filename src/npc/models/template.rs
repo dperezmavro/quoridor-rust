@@ -78,7 +78,8 @@ pub fn template(
     // render move history
     let mut move_history: String = String::new();
     for m in move_history_arr.iter().enumerate() {
-        move_history.push_str(format!("Player {}: {}\n", m.0, m.1).as_str());
+        move_history
+            .push_str(format!("Player {}: {}\n", (m.0 % 2) + 1, m.1).as_str());
     }
     data.insert("move_history", move_history);
 
