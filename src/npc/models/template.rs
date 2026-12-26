@@ -1,4 +1,7 @@
+use crate::core::mv::Move;
 use crate::core::position::Position;
+use handlebars::Handlebars;
+use std::collections::BTreeMap;
 
 pub const STATE_TEXT_TEMPLATE : &str = "
 We are playing a round of the board game Quoridor and you are Player_2, trying to win against Player_1.
@@ -45,19 +48,18 @@ Player_2 (you): ({{player_2_x}},{{player_2_y}})
 
 /// Dynamically renders a template
 pub fn template(
-    move_options: &[Position],
+    move_options_arr: &[Position],
     p1_pos: &Position,
     p2_pos: &Position,
+    move_history_arr: &[Move],
 ) -> String {
-    use handlebars::Handlebars;
-    use std::collections::BTreeMap;
-
     let mut handlebars = Handlebars::new();
 
     handlebars
         .register_template_string("base_template", STATE_TEXT_TEMPLATE)
         .expect("unable to register template");
 
+    // render player positions
     let mut data: BTreeMap<&str, String> = BTreeMap::new();
     data.insert("move_history", String::from("NOT_IMPLEMENTED"));
     data.insert("player_1_x", format!("{}", p1_pos.x));
@@ -65,19 +67,23 @@ pub fn template(
     data.insert("player_2_x", format!("{}", p2_pos.x));
     data.insert("player_2_y", format!("{}", p2_pos.y));
 
+    // render available moves
     let mut available_moves: String = String::new();
-    for mo in move_options {
+    for mo in move_options_arr {
         let m = mo.label();
         available_moves.push_str(&format!("{}: {}\n", m.0, m.1));
     }
-
     data.insert("available_moves", available_moves);
 
-    let res = handlebars
+    // render move history
+    let mut move_history: String = String::new();
+    for m in move_history_arr.iter().enumerate() {
+        move_history.push_str(format!("Player {}: {}\n", m.0, m.1).as_str());
+    }
+    data.insert("move_history", move_history);
+
+    // result
+    handlebars
         .render("base_template", &data)
-        .expect("unable to render template");
-
-    println!("requesting {}", res);
-
-    res
+        .expect("unable to render template")
 }

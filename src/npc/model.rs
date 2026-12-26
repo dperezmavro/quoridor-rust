@@ -12,6 +12,7 @@ pub trait Model {
         move_options: &[Position],
         p1: &Position,
         p2: &Position,
+        move_history: &[Move],
     ) -> String;
 
     /// Parses the response to a required

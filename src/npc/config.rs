@@ -1,5 +1,5 @@
 use crate::npc::model::Model;
-use crate::npc::models::d3_1_nano_2b::D3_1Nano2b;
+use crate::npc::models::d3::D3;
 
 /// `Config` contains information for connecting to an LLM
 pub struct Config {
@@ -32,7 +32,7 @@ impl Config {
 impl Default for Config {
     fn default() -> Self {
         Self {
-            model: Box::new(D3_1Nano2b::default()),
+            model: Box::new(D3::default()),
             endpoint: String::from(DEFAULT_ENDPOINT),
         }
     }

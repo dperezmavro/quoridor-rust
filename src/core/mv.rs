@@ -3,6 +3,7 @@ use crate::core::orientation::Orientation;
 use crate::core::placement::Placement;
 use crate::core::position::Position;
 use crate::core::wall::Wall;
+use std::fmt::Display;
 
 #[derive(Debug)]
 pub enum Move {
@@ -55,7 +56,6 @@ impl From<String> for Move {
                 panic!("coordinates is outside range: ({},{})", x, y);
             }
 
-            // TODO(dio): fix this
             Move::PlaceWall(Wall {
                 orientation,
                 placement: Placement { lane: x, tile: y },
@@ -63,5 +63,30 @@ impl From<String> for Move {
         } else {
             panic!("invalid move: {}", s);
         }
+    }
+}
+
+impl Display for Move {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let mut res: String = String::new();
+        match self {
+            Move::PlaceWall(w) => res.push_str(
+                format!(
+                    "wall_{}_{}_{}",
+                    match w.orientation {
+                        Orientation::Horizontal => ORIENTATION_H,
+                        Orientation::Vertical => ORIENTATION_V,
+                    },
+                    w.placement.tile,
+                    w.placement.lane
+                )
+                .as_str(),
+            ),
+            Move::PlayerAdvance(pos) => {
+                res.push_str(format!("mov_{}_{}", pos.x, pos.y).as_str())
+            }
+        }
+
+        f.write_str(res.as_str())
     }
 }

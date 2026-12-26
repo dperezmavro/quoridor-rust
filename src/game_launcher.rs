@@ -53,8 +53,6 @@ where
             ui_handler,
             sfm,
             game_rounds_state: GameRoundsState::new(),
-
-            // TODO (dio): this should be fixed too
             npc_client: None,
         }
     }
@@ -116,9 +114,10 @@ where
                     self.game_rounds_state.game.get_player_options();
                 let m = client
                     .ask_model(
-                        player_2_options,
+                        &player_2_options,
                         self.game_rounds_state.game.p1.position,
                         self.game_rounds_state.game.p2.position,
+                        &history,
                     )
                     .await;
                 if !self.game_rounds_state.game.process_move(&m) {

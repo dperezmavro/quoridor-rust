@@ -5,21 +5,21 @@ use crate::npc::models::template;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
-/// Instance of d3.1-nano:2b
-/// <https://ollama.com/library/d3.1-nano>
-pub struct D3_1Nano2b {
+/// Instance of d3
+/// <https://ollama.com/library/d3>
+pub struct D3 {
     model: String,
 }
 
-impl Default for D3_1Nano2b {
+impl Default for D3 {
     fn default() -> Self {
         Self {
-            model: String::from("d3.1-nano:2b"),
+            model: String::from("d3:4b"),
         }
     }
 }
 
-impl Model for D3_1Nano2b {
+impl Model for D3 {
     fn model(&self) -> &str {
         &self.model
     }
@@ -29,8 +29,10 @@ impl Model for D3_1Nano2b {
         move_options: &[Position],
         p1_pos: &Position,
         p2_pos: &Position,
+        move_history: &[Move],
     ) -> String {
-        let tpl = template::template(move_options, p1_pos, p2_pos);
+        let rendered_state =
+            template::template(move_options, p1_pos, p2_pos, move_history);
 
         let mut moves: HashMap<String, String> = HashMap::new();
 
@@ -41,7 +43,7 @@ impl Model for D3_1Nano2b {
 
         let query = D3_1Nano2BQuery {
             model: String::from(self.model.as_str()),
-            state: tpl,
+            state: rendered_state,
             questions: D3_1Nano2BQueryQuestions {
                 best_action: D3_1Nano2BQueryBestAction {
                     query_type: D3_1Nano2BQueryType::Choice,
