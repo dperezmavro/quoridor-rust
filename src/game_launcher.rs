@@ -126,8 +126,20 @@ where
                     for orientation in
                         [Orientation::Horizontal, Orientation::Vertical]
                     {
-                        for lane in 0..NUM_TILES - 1 {
-                            for tile in 0..NUM_TILES {
+                        let p1_x = self.game_rounds_state.game.p1.position.x;
+                        let start =
+                            std::cmp::max(p1_x as i32 - 2i32, 0i32) as u8;
+                        let end =
+                            std::cmp::min(p1_x as i32 + 2i32, NUM_TILES as i32)
+                                as u8;
+                        for lane in start..end {
+                            if lane >= (NUM_TILES - 1) {
+                                continue; // out of bounds
+                            }
+                            for tile in start..end {
+                                if tile >= NUM_TILES {
+                                    continue; //out of bounds
+                                }
                                 let w = Wall {
                                     orientation,
                                     placement: Placement { lane, tile },
