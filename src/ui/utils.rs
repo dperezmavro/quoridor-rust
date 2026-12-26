@@ -97,7 +97,10 @@ pub fn window_conf() -> Conf {
 }
 
 /// Pre-computes the grid's lines where walls will be placed
-#[allow(clippy::declare_interior_mutable_const)]
+#[allow(
+    clippy::declare_interior_mutable_const,
+    reason = "This is an optimisation to allow pre-computing grids only once"
+)]
 const GRID_LINES_ARR: LazyCell<[Rect; 2 * NUM_GRID_LINES_PER_DIM as usize]> =
     LazyCell::new(|| {
         let mut arr: [Rect; 2 * NUM_GRID_LINES_PER_DIM as usize] =

@@ -18,10 +18,10 @@ pub struct GameLauncher<T>
 where
     T: UIHandler,
 {
-    pub q_cli: QuoridorCli,
-    pub ui_handler: T,
-    pub sfm: SaveFileManager,
-    pub game_rounds_state: Rc<RefCell<GameRoundsState>>,
+    q_cli: QuoridorCli,
+    ui_handler: T,
+    sfm: SaveFileManager,
+    game_rounds_state: Rc<RefCell<GameRoundsState>>,
 }
 
 impl<T> GameLauncher<T>
