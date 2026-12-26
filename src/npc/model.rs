@@ -7,7 +7,12 @@ pub trait Model {
     fn model(&self) -> &str;
 
     /// Returns a formatted JSON body for the particular model
-    fn request_body(&self, move_options: Vec<Position>) -> String;
+    fn request_body(
+        &self,
+        move_options: &[Position],
+        p1: &Position,
+        p2: &Position,
+    ) -> String;
 
     /// Parses the response to a required
     fn parse_response(&self, response: &str) -> Move;

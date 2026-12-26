@@ -1,6 +1,5 @@
 //! Quoridor game for 2 players. Can optionally enable an AI opponent.
 
-
 mod cli;
 mod core;
 mod game_launcher;

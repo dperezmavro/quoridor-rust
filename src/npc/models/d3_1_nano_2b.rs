@@ -1,7 +1,7 @@
 use crate::core::mv::Move;
 use crate::core::position::Position;
 use crate::npc::model::Model;
-use crate::npc::models::template::STATE_TEXT_TEMPLATE;
+use crate::npc::models::template;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
@@ -24,8 +24,14 @@ impl Model for D3_1Nano2b {
         &self.model
     }
 
-    fn request_body(&self, move_options: Vec<Position>) -> String {
-        // TODO (dio): replace these
+    fn request_body(
+        &self,
+        move_options: &[Position],
+        p1_pos: &Position,
+        p2_pos: &Position,
+    ) -> String {
+        let tpl = template::template(move_options, p1_pos, p2_pos);
+
         let mut moves: HashMap<String, String> = HashMap::new();
 
         for p in move_options {
@@ -35,7 +41,7 @@ impl Model for D3_1Nano2b {
 
         let query = D3_1Nano2BQuery {
             model: String::from(self.model.as_str()),
-            state: String::from(STATE_TEXT_TEMPLATE),
+            state: tpl,
             questions: D3_1Nano2BQueryQuestions {
                 best_action: D3_1Nano2BQueryBestAction {
                     query_type: D3_1Nano2BQueryType::Choice,

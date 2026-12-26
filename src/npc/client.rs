@@ -15,12 +15,21 @@ impl Client {
     /// # Panics
     /// This will panic if there is a failure
     /// when performing the request
-    pub async fn ask_model(&self, move_options: Vec<Position>) -> Move {
+    pub async fn ask_model(
+        &self,
+        move_options: Vec<Position>,
+        p1_pos: Position,
+        p2_pos: Position,
+    ) -> Move {
         println!("Calling decision model");
         let req = self
             .reqwest_cl
             .post(self.config.endpoint())
-            .body(self.config.model().request_body(move_options))
+            .body(self.config.model().request_body(
+                &move_options,
+                &p1_pos,
+                &p2_pos,
+            ))
             .build()
             .expect("Failed to build request");
 

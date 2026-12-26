@@ -112,8 +112,15 @@ where
             if let Some(client) = &self.npc_client
                 && turn == PlayerId::Two
             {
-                let opts = self.game_rounds_state.game.get_player_options();
-                let m = client.ask_model(opts).await;
+                let player_2_options =
+                    self.game_rounds_state.game.get_player_options();
+                let m = client
+                    .ask_model(
+                        player_2_options,
+                        self.game_rounds_state.game.p1.position,
+                        self.game_rounds_state.game.p2.position,
+                    )
+                    .await;
                 if !self.game_rounds_state.game.process_move(&m) {
                     panic!("unable to process move {:?}", m);
                 }
