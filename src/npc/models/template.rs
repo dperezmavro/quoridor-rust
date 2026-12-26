@@ -19,7 +19,9 @@ The rules of Quoridor are specified as follows:
     - The players' starting positions are:
         1) Player_1 (your opponent) has a starting position of (4, 0) - at the top row.
         2) Player_2 (you) have a starting position of (4, 8) - at the bottom row.
-    - The goal of each player is to reach the opposite end of the grid, i.e. Player_1 is aiming to reach any position in row 8 (y coordinate of 8) and Player_2 must reach any position in row 0 (y coordinate of 0).
+    - The goal of each player is to reach the opposite end of the grid
+        + Player_1 is aiming to reach any position in row 8 (y coordinate of 8)
+        + Player_2 is aiming to reach any position in row 0 (y coordinate of 0).
     - The first player to reach their target position wins the round.
     - The aim of the game is to win as many rounds as possible.
 
@@ -30,11 +32,13 @@ Wall notation:
 
 The game engine will always supply you with valid wall placement options, as well as valid moving options.
 
-Your task is to rank all the available moves you are supplied with in order of which one is most likely to get you to win. The best move might include either moving your player's position, or blocking your opponent advancing.
+Your task is to rank all the available moves you are supplied with in order of which one is most likely to get you to win.
+The best move might include either moving your player's position towards the winning row (preferred), or blocking your opponent advancing.
+
 
 It is your turn to play.
 
-A history of existing moves is given below:
+This is a history of the game moves so far:
 Game started: Player_1 starts at (4,0), Player_2 starts at (4,8).
 {{move_history}}
 

@@ -26,7 +26,7 @@ impl Move {
     }
 }
 
-const PREFIX_WALL: &str = "wall_";
+pub const PREFIX_WALL: &str = "wall_";
 const PREFIX_MOVE: &str = "move_";
 
 const ORIENTATION_H: &str = "H";
@@ -51,7 +51,6 @@ impl From<String> for Move {
             let s = s.trim_prefix(PREFIX_WALL);
             let (or_s, coords) =
                 s.split_once('_').expect("unable to split on _");
-            // wall_H_3_4
             let orientation = match or_s {
                 ORIENTATION_H => Orientation::Horizontal,
                 ORIENTATION_V => Orientation::Vertical,

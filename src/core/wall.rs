@@ -1,3 +1,4 @@
+use crate::core::mv::PREFIX_WALL;
 use crate::core::orientation::Orientation;
 use crate::core::placement::Placement;
 use serde::{Deserialize, Serialize};
@@ -42,7 +43,7 @@ impl Wall {
 
 impl Display for Wall {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        let mut res: String = String::from("wall_");
+        let mut res: String = String::from(PREFIX_WALL);
         match self.orientation {
             Orientation::Horizontal => {
                 res.push_str("H_");

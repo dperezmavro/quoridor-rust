@@ -152,11 +152,9 @@ where
                 if !self.game_rounds_state.game.process_move(&m) {
                     panic!("unable to process move {:?}", m);
                 }
-                match m {
-                    Move::PlaceWall(w) => {
-                        walls.push(w);
-                    }
-                    _ => {} // don't care
+
+                if let Move::PlaceWall(w) = m {
+                    walls.push(w);
                 }
                 history.push(m);
             } else {
