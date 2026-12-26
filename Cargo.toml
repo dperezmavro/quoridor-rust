@@ -42,11 +42,6 @@ unstable_features = "deny"
 # #when-and-how-to-write-documentation
 broken_intra_doc_links = "warn"
 
-[workspace.lints.clippy]
-# Clippy's default groups (correctness, suspicious, style, complexity, perf) stay on.
-# Pedantic, restriction and nursery lints are opted into one at a time below.
-all = { level = "warn", priority = -1 }
-
 
 # ---- Code organization ----
 # #dont-use-glob-imports

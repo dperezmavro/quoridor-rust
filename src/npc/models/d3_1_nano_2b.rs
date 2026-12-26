@@ -33,12 +33,6 @@ impl Model for D3_1Nano2b {
             moves.insert(mv, description);
         }
 
-        //
-        // moves.insert(String::from("wall_H_3_4"), String::from("Wall H(3,4): blocks stepping horizontally from (3,4) up to (3,5)."));
-        // moves.insert(String::from("wall_H_2_4"), String::from("Wall H(2,4): blocks stepping horizontally from (2,4) up to (2,5)."));
-        // moves.insert(String::from("wall_H_3_3"), String::from("Wall V(3,3): blocks stepping vertically from (3,3) up to (3,4)."));
-        // moves.insert(String::from("wall_H_2_3"), String::from("Wall H(2,3): blocks stepping horizontally from (2,3) up to (2,4)."));
-
         let query = D3_1Nano2BQuery {
             model: String::from(self.model.as_str()),
             state: String::from(STATE_TEXT_TEMPLATE),
@@ -59,7 +53,7 @@ impl Model for D3_1Nano2b {
         let response: D3_1Nano2BResult =
             serde_json::from_str(r).expect("unable to deserialize response");
 
-        println!("got response: {:?}", response);
+        println!("[*] Model response: {:?}", response.answers.best_action);
 
         Move::from(response.answers.best_action.choice)
     }
@@ -88,7 +82,7 @@ struct D3_1Nano2BQueryBestAction {
 /// Decision model format as described in
 /// <https://docs.langchain.com/oss/python/langchain/decision-models>
 #[derive(Serialize, Deserialize, Debug)]
-pub enum D3_1Nano2BQueryType {
+enum D3_1Nano2BQueryType {
     /// Selects one label from a fixed, unordered set.
     /// The answer includes the selected label, a probability for each option,
     /// and a confidence value. Use it for routing or intent classification.
@@ -113,21 +107,26 @@ pub enum D3_1Nano2BQueryType {
 
 #[derive(Deserialize, Debug)]
 struct D3_1Nano2BResult {
-    pub model: String,
-    pub answers: D3_1Nano2BResultAnswers,
+    #[expect(dead_code)]
+    model: String,
+
+    answers: D3_1Nano2BResultAnswers,
 }
 
 #[derive(Deserialize, Debug)]
 struct D3_1Nano2BResultAnswers {
-    pub best_action: D3_1Nano2BBestAction,
+    best_action: D3_1Nano2BBestAction,
 }
 
 #[derive(Deserialize, Debug)]
 struct D3_1Nano2BBestAction {
+    #[expect(dead_code)]
     #[serde(rename = "type")]
-    pub query_type: D3_1Nano2BQueryType,
+    query_type: D3_1Nano2BQueryType,
 
-    pub choice: String,
+    /// This holds the generated model response
+    choice: String,
 
-    pub probabilities: HashMap<String, f32>,
+    #[expect(dead_code)]
+    probabilities: HashMap<String, f32>,
 }
