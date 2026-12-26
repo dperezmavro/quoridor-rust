@@ -48,7 +48,7 @@ Player_2 (you): ({{player_2_x}},{{player_2_y}})
 
 /// Dynamically renders a template
 pub fn template(
-    move_options_arr: &[Position],
+    move_options_arr: &[Move],
     p1_pos: &Position,
     p2_pos: &Position,
     move_history_arr: &[Move],

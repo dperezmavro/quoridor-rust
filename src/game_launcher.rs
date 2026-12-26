@@ -113,10 +113,14 @@ where
             if let Some(client) = &self.npc_client
                 && turn == PlayerId::Two
             {
-                let player_2_options =
-                    self.game_rounds_state.game.get_player_options();
+                let mut player_2_options: Vec<Move> = self
+                    .game_rounds_state
+                    .game
+                    .get_player_options()
+                    .iter()
+                    .map(|p| Move::PlayerAdvance(*p))
+                    .collect();
 
-                let mut wall_placement_options = Vec::<Move>::new();
                 // check if player 2 has walls remaining
                 if self.game_rounds_state.game.player_wall_counts().1 < 10 {
                     for orientation in
@@ -130,8 +134,7 @@ where
                                 };
                                 if self.game_rounds_state.game.can_add_wall(&w)
                                 {
-                                    wall_placement_options
-                                        .push(Move::PlaceWall(w))
+                                    player_2_options.push(Move::PlaceWall(w))
                                 }
                             }
                         }

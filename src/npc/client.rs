@@ -17,7 +17,7 @@ impl Client {
     /// when performing the request
     pub async fn ask_model(
         &self,
-        move_options: &[Position],
+        move_options: &[Move],
         p1_pos: Position,
         p2_pos: Position,
         move_history: &[Move],

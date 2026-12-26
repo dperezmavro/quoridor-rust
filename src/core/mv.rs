@@ -11,6 +11,21 @@ pub enum Move {
     PlayerAdvance(Position),
 }
 
+impl Move {
+    pub fn label(&self) -> (String, String) {
+        match self {
+            Move::PlaceWall(w) => (
+                w.to_string(),
+                format!(
+                    "Place a {} orientation, on tile {} and lane {}",
+                    w.orientation, w.placement.tile, w.placement.lane
+                ),
+            ),
+            Move::PlayerAdvance(p) => p.label(),
+        }
+    }
+}
+
 const PREFIX_WALL: &str = "wall_";
 const PREFIX_MOVE: &str = "move_";
 

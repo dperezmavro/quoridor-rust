@@ -28,7 +28,7 @@ impl Model for D3 {
 
     fn request_body(
         &self,
-        move_options: &[Position],
+        move_options: &[Move],
         p1_pos: &Position,
         p2_pos: &Position,
         move_history: &[Move],

@@ -9,7 +9,7 @@ pub trait Model {
     /// Returns a formatted JSON body for the particular model
     fn request_body(
         &self,
-        move_options: &[Position],
+        move_options: &[Move],
         p1: &Position,
         p2: &Position,
         move_history: &[Move],
