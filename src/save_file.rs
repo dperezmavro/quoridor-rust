@@ -1,6 +1,7 @@
 use crate::core::player::Player;
 use crate::core::wall::Wall;
 use std::cell::RefCell;
+use std::env;
 use std::rc::Rc;
 
 use crate::core::game_rounds_state::GameRoundsState;
@@ -30,7 +31,7 @@ impl SaveFile {
             self.p2_score,
             self.current_player_id,
             self.walls.as_ref(),
-            self.players.clone(),
+            &self.players,
         )
     }
 }
@@ -50,7 +51,7 @@ impl SaveFileManager {
     pub fn new() -> Self {
         Self {
             fs: PhysicalFS::new(
-                std::env::home_dir().expect("unable to find home dir"),
+                env::home_dir().expect("unable to find home dir"),
             )
             .into(),
         }

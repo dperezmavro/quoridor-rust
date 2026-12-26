@@ -180,7 +180,9 @@ pub struct Ui {
 
 impl UIHandler for Ui {
     async fn new() -> Self {
-        let font = load_ttf_font("./assets/digital-7.ttf").await.unwrap();
+        let font = load_ttf_font("./assets/digital-7.ttf")
+            .await
+            .expect("unable to load font");
         Ui {
             font,
             grid_lines: GRID_LINES_ARR,

@@ -31,7 +31,7 @@ impl GameRoundsState {
         p2_score: usize,
         current_player_id: PlayerId,
         walls: &Vec<Wall>,
-        players: [Player; 2],
+        players: &[Player; 2],
     ) -> Self {
         let game = Game::with_state(
             players[0].clone(),

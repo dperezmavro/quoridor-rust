@@ -24,7 +24,7 @@ where
     pub game_rounds_state: Rc<RefCell<GameRoundsState>>,
 }
 
-impl<T: UIHandler> GameLauncher<T>
+impl<T> GameLauncher<T>
 where
     T: UIHandler,
 {
@@ -188,7 +188,11 @@ mod tests {
 
         fn mouse_position(&self) -> (f32, f32) {
             println!("popping location");
-            let r = self.click_coordinates.borrow_mut().pop_front().unwrap();
+            let r = self
+                .click_coordinates
+                .borrow_mut()
+                .pop_front()
+                .expect("error getting next mouse_position");
             println!("returning {:?}", r);
 
             r
@@ -306,11 +310,11 @@ mod tests {
 
         sfm.fs
             .join(save_file)
-            .unwrap()
+            .expect("unable to oin paths")
             .create_file()
-            .unwrap()
+            .expect("unable to create file")
             .write_all(state.as_bytes())
-            .unwrap();
+            .expect("unable to write");
 
         let mut gl = GameLauncher::new(q_cli, mui, sfm);
         gl.setup();
