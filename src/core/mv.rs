@@ -5,7 +5,7 @@ use crate::core::position::Position;
 use crate::core::wall::Wall;
 use std::fmt::Display;
 
-#[derive(Debug)]
+#[derive(Debug, PartialEq, Eq)]
 pub enum Move {
     PlaceWall(Wall),
     PlayerAdvance(Position),
@@ -73,7 +73,7 @@ impl From<String> for Move {
 
             Move::PlaceWall(Wall {
                 orientation,
-                placement: Placement { lane: x, tile: y },
+                placement: Placement { tile: x, lane: y },
             })
         } else {
             panic!("invalid move: {}", s);
