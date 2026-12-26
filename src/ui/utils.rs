@@ -1,6 +1,7 @@
 use std::cell::LazyCell;
 
 use macroquad::prelude::*;
+use macroquad::math;
 
 use crate::core::grid::NUM_TILES;
 use crate::core::orientation::Orientation;
@@ -150,13 +151,13 @@ pub fn draw_game_stats<T>(
     // let next_line_offset =
     let mut tp = TextPanel::new(PADDING);
 
-    tp.draw_text(uih, font, TextHeading::H1, vec!["game", "stats"]);
+    tp.draw_text(uih, font, TextHeading::H1, &vec!["game", "stats"]);
 
     tp.draw_text(
         uih,
         font,
         TextHeading::H3,
-        vec![
+        &vec![
             "player 1",
             format!("walls: {}", wall_counts.0).as_str(),
             "player 2",
@@ -168,7 +169,7 @@ pub fn draw_game_stats<T>(
         uih,
         font,
         TextHeading::H2,
-        vec!["Score", format!("{} - {}", score.0, score.1).as_str()],
+        &vec!["Score", format!("{} - {}", score.0, score.1).as_str()],
     );
 }
 
@@ -273,7 +274,7 @@ impl UIHandler for Ui {
         font_size: u16,
         font_scale: f32,
         rotation: f32,
-    ) -> macroquad::math::Vec2 {
+    ) -> math::Vec2 {
         get_text_center(text, font, font_size, font_scale, rotation)
     }
 }

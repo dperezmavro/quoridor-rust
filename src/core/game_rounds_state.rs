@@ -30,7 +30,7 @@ impl GameRoundsState {
         p1_score: usize,
         p2_score: usize,
         current_player_id: PlayerId,
-        walls: Vec<Wall>,
+        walls: &Vec<Wall>,
         players: [Player; 2],
     ) -> Self {
         let game = Game::with_state(

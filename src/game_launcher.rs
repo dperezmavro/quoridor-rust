@@ -38,7 +38,7 @@ where
 
         if let Some(file) = self.q_cli.load_file.clone() {
             println!("[+] Loading game from {file}");
-            let sf = self.sfm.load_file(file.clone());
+            let sf = self.sfm.load_file(file);
             grs = sf.to_game_round_state();
         } else {
             grs = GameRoundsState::new();
