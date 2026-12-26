@@ -40,3 +40,5 @@ $ ollama run d3:4b "warmup" --ask "Is this a warmup?" --keepalive 1h
 $ cargo run -- --play-against-computer
 
 ```
+
+Needless to say, if you have a bigger GPU and are not running this on a laptop, you might be able to try larger models!
