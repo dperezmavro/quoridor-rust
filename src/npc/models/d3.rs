@@ -5,6 +5,8 @@ use crate::npc::models::template;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
+const DEFAULT_MODEL: &str = "d3:4b";
+
 /// Instance of d3
 /// <https://ollama.com/library/d3>
 pub struct D3 {
@@ -14,7 +16,7 @@ pub struct D3 {
 impl Default for D3 {
     fn default() -> Self {
         Self {
-            model: String::from("d3:4b"),
+            model: String::from(DEFAULT_MODEL),
         }
     }
 }
