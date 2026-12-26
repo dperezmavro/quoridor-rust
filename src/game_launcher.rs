@@ -1,3 +1,5 @@
+//! Wrapper around the main UI loop, handles UI clients and NPC.
+
 use crate::core::game::GameState;
 use crate::core::game_rounds_state::GameRoundsState;
 use crate::core::mv::Move;
