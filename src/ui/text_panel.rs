@@ -26,8 +26,8 @@ const BOTTOM_PADDING_OTHER: f32 = 6.0;
 const GAME_STATS_BOX_PADDING: f32 = 5.0;
 
 /// Convenience offset for where to start drawing the text in the stats box
-const STATS_X_OFFSET: f32 = utils::GAME_STATS_BOX_START
-    + (utils::GAME_STATS_BOX_WIDTH / 2.0);
+const STATS_X_OFFSET: f32 =
+    utils::GAME_STATS_BOX_START + (utils::GAME_STATS_BOX_WIDTH / 2.0);
 
 #[derive(PartialEq, Clone, Copy)]
 pub enum TextHeading {

@@ -140,7 +140,6 @@ impl Game {
 
         let can_cross_over = !cross_over_position.is_empty();
         let horiz_diagonal_chain = other_player_unoccupied_positions
-            
             .filter(|_| active_player.is_neighbour(other_player))
             .filter(|_| !can_cross_over)
             .filter(|p| !position_set.contains(p))

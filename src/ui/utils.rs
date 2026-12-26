@@ -1,7 +1,7 @@
 use std::cell::LazyCell;
 
-use macroquad::prelude::*;
 use macroquad::math;
+use macroquad::prelude::*;
 
 use crate::core::grid::NUM_TILES;
 use crate::core::orientation::Orientation;

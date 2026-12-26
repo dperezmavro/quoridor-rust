@@ -1,7 +1,6 @@
 use crate::core::player::Player;
 use macroquad::prelude::TextParams;
-use macroquad::{math, text, color::Color};
-
+use macroquad::{color::Color, math, text};
 
 pub trait UIHandler {
     async fn new() -> Self;
