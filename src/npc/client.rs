@@ -8,7 +8,7 @@ pub struct Client {
 }
 
 impl Client {
-    /// Asks the model for the next move]
+    /// Asks the model for the next move
     /// # Panics
     /// This will panic if there is a failure
     /// when performing the request
@@ -29,6 +29,10 @@ impl Client {
         if !res.status().is_success() {
             panic!("Failed to request {}", res.status());
         }
+
+        let mv = self.config.model().parse_response(
+            res.text().await.expect("unable to read response").as_str(),
+        );
     }
 
     /// Convenience function to get formatted URL
