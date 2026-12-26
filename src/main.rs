@@ -4,16 +4,11 @@ mod game_launcher;
 mod save_file;
 mod ui;
 
-use crate::core::player_id::PlayerId;
 use crate::game_launcher::GameLauncher;
 use crate::save_file::SaveFileManager;
 use crate::ui::ui_handler::UIHandler;
 use crate::ui::utils::Ui;
 use crate::ui::utils::window_conf;
-use core::game_rounds_state::GameRoundsState;
-
-use std::cell::RefCell;
-use std::rc::Rc;
 
 #[macroquad::main(window_conf)]
 async fn main() {
