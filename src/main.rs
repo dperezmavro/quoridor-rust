@@ -15,7 +15,12 @@ async fn main() {
     let q_cli = cli::parse();
     let ui: Ui = Ui::new().await;
     let sfm = SaveFileManager::new();
-    let mut game_launcher = GameLauncher::new(q_cli, ui, sfm);
+    let mut game_launcher: GameLauncher<Ui>;
+    if let Some(file) = q_cli.load_file {
+        game_launcher = GameLauncher::new_from_file(ui, sfm, file);
+    } else {
+        game_launcher = GameLauncher::new(ui, sfm);
+    }
     game_launcher.setup();
 
     loop {

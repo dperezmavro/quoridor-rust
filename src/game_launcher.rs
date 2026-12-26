@@ -1,4 +1,3 @@
-use crate::cli::QuoridorCli;
 use crate::core::game::{GameState, Move};
 use crate::core::game_rounds_state::GameRoundsState;
 use crate::core::player::NUM_WALLS;
@@ -18,38 +17,52 @@ pub struct GameLauncher<T>
 where
     T: UIHandler,
 {
-    q_cli: QuoridorCli,
+    // q_cli: QuoridorCli,
+    load_file: Option<String>,
     ui_handler: T,
     sfm: SaveFileManager,
     game_rounds_state: Rc<RefCell<GameRoundsState>>,
+    npc_config: Option<NPCConfig>,
 }
+
+struct NPCConfig {}
 
 impl<T> GameLauncher<T>
 where
     T: UIHandler,
 {
-    pub fn new(
-        q_cli: QuoridorCli,
-        ui_handler: T,
-        sfm: SaveFileManager,
-    ) -> GameLauncher<T> {
+    pub fn new(ui_handler: T, sfm: SaveFileManager) -> GameLauncher<T> {
         GameLauncher {
-            q_cli,
+            load_file: None,
             ui_handler,
             sfm,
             game_rounds_state: Rc::new(RefCell::new(GameRoundsState::new())),
+            npc_config: None,
+        }
+    }
+
+    pub fn new_from_file(
+        ui_handler: T,
+        sfm: SaveFileManager,
+        file: String,
+    ) -> GameLauncher<T> {
+        GameLauncher {
+            load_file: Some(file),
+            ui_handler,
+            sfm,
+            game_rounds_state: Rc::new(RefCell::new(GameRoundsState::new())),
+            npc_config: None,
         }
     }
 
     pub fn setup(&mut self) {
-        let grs: GameRoundsState;
+        // default initialisation
+        let mut grs: GameRoundsState = GameRoundsState::new();
 
-        if let Some(file) = self.q_cli.load_file.clone() {
+        if let Some(file) = self.load_file.take() {
             println!("[+] Loading game from {file}");
             let sf = self.sfm.load_file(file);
             grs = sf.to_game_round_state();
-        } else {
-            grs = GameRoundsState::new();
         }
 
         self.game_rounds_state = Rc::new(RefCell::new(grs));
@@ -272,14 +285,8 @@ mod tests {
         ]));
         mui.click_coordinates = click_coordinates;
 
-        let q_cli = QuoridorCli {
-            save_file: None,
-            load_file: None,
-            play_against_computer: false,
-        };
-
         let sfm = SaveFileManager::new();
-        let mut gl = crate::GameLauncher::new(q_cli, mui, sfm);
+        let mut gl = GameLauncher::new(mui, sfm);
         gl.setup();
         gl.run().await;
     }
@@ -293,12 +300,6 @@ mod tests {
         mui.click_coordinates = click_coordinates;
 
         let save_file = "/save.json";
-
-        let q_cli = QuoridorCli {
-            save_file: None,
-            load_file: Some(String::from(save_file)),
-            play_against_computer: false,
-        };
 
         let sfm = SaveFileManager {
             fs: MemoryFS::new().into(),
@@ -316,7 +317,8 @@ mod tests {
             .write_all(state.as_bytes())
             .expect("unable to write");
 
-        let mut gl = GameLauncher::new(q_cli, mui, sfm);
+        let mut gl =
+            GameLauncher::new_from_file(mui, sfm, String::from(save_file));
         gl.setup();
         assert_eq!(4, gl.game_rounds_state.borrow().game.p1.position.x);
         assert_eq!(1, gl.game_rounds_state.borrow().game.p1.position.y);
@@ -442,14 +444,8 @@ mod tests {
         ]));
         mui.click_coordinates = click_coordinates;
 
-        let q_cli = QuoridorCli {
-            save_file: None,
-            load_file: None,
-            play_against_computer: false,
-        };
-
         let sfm = SaveFileManager::new();
-        let mut gl = GameLauncher::new(q_cli, mui, sfm);
+        let mut gl = GameLauncher::new(mui, sfm);
         gl.setup();
         gl.run().await;
     }
