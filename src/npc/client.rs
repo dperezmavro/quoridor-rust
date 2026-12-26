@@ -6,7 +6,7 @@ use reqwest::Url;
 /// Used for managing the communication with the LLM
 pub struct Client {
     config: Config,
-    reqwest_cl: reqwest::Client,
+    reqwest_cl: reqwest::blocking::Client,
 }
 
 impl Client {
@@ -26,7 +26,6 @@ impl Client {
         let res = self
             .reqwest_cl
             .execute(req)
-            .await
             .expect("Failed to execute request");
 
         if !res.status().is_success() {
@@ -34,7 +33,7 @@ impl Client {
         }
 
         self.config.model().parse_response(
-            res.text().await.expect("unable to read response").as_str(),
+            res.text().expect("unable to read response").as_str(),
         )
     }
 
@@ -48,7 +47,7 @@ impl Default for Client {
     fn default() -> Self {
         Self {
             config: Config::default(),
-            reqwest_cl: reqwest::Client::new(),
+            reqwest_cl: reqwest::blocking::Client::new(),
         }
     }
 }

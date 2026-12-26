@@ -81,6 +81,7 @@ where
 
     pub async fn game_loop(&mut self, scores: (usize, usize)) -> PlayerId {
         let mut walls: Vec<Wall> = Vec::with_capacity(2 * NUM_WALLS);
+        let mut history: Vec<Move> = Vec::with_capacity(50);
         loop {
             self.ui_handler.draw_game_base(
                 self.game_rounds_state.game.player_wall_counts(),
@@ -104,9 +105,15 @@ where
                 turn != PlayerId::One,
             );
 
-            if let Some(client) = &self.npc_client {
+            if let Some(client) = &self.npc_client
+                && turn == PlayerId::Two
+            {
                 let opts = self.game_rounds_state.game.get_player_options();
                 let m = client.ask_model(opts).await;
+                if !self.game_rounds_state.game.process_move(&m) {
+                    panic!("unable to process move {:?}", m);
+                }
+                history.push(m);
             } else {
                 let res =
                     get_mouse_pointer_state(self.ui_handler.mouse_position());
@@ -125,10 +132,10 @@ where
                         if self.ui_handler.is_mouse_button_pressed()
                             && self.game_rounds_state.game.can_add_wall(*b)
                         {
-                            let wall_placed = self
-                                .game_rounds_state
-                                .game
-                                .process_move(&Move::PlaceWall(*b));
+                            let m = &Move::PlaceWall(*b);
+                            history.push(Move::PlaceWall(*b));
+                            let wall_placed =
+                                self.game_rounds_state.game.process_move(m);
                             if wall_placed {
                                 walls.push(*b);
                             }
@@ -156,6 +163,7 @@ where
                             self.game_rounds_state
                                 .game
                                 .process_move(&Move::PlayerAdvance(*pos));
+                            history.push(Move::PlayerAdvance(*pos));
                         }
                     }
                     // anything else isn't drawable
