@@ -1,5 +1,6 @@
-use crate::core::game::{GameState, Move};
+use crate::core::game::GameState;
 use crate::core::game_rounds_state::GameRoundsState;
+use crate::core::mv::Move;
 use crate::core::player::NUM_WALLS;
 use crate::core::player_id::PlayerId;
 use crate::core::wall::Wall;
@@ -56,6 +57,7 @@ where
         }
     }
 
+    /// Function to set-up running the game loop
     pub fn setup(&mut self) {
         // default initialisation
         let mut grs: GameRoundsState = GameRoundsState::new();
@@ -69,8 +71,7 @@ where
         self.game_rounds_state = grs;
     }
 
-    /// Runs the game loop for a single game
-
+    /// Entry point for game starting
     pub async fn run(&mut self) {
         println!("[*] Game start!");
         let scores = self.game_rounds_state.scores();
@@ -79,6 +80,7 @@ where
         self.game_rounds_state.new_game();
     }
 
+    /// Runs the game loop for a single game
     pub async fn game_loop(&mut self, scores: (usize, usize)) -> PlayerId {
         let mut walls: Vec<Wall> = Vec::with_capacity(2 * NUM_WALLS);
         let mut history: Vec<Move> = Vec::with_capacity(50);

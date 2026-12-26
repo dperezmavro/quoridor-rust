@@ -1,4 +1,4 @@
-use crate::core::game::Move;
+use crate::core::mv::Move;
 use crate::core::position::Position;
 
 /// Trait to represent a model

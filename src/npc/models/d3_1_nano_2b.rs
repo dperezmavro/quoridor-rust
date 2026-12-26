@@ -1,4 +1,4 @@
-use crate::core::game::Move;
+use crate::core::mv::Move;
 use crate::core::position::Position;
 use crate::npc::model::Model;
 use crate::npc::models::template::STATE_TEXT_TEMPLATE;
@@ -27,14 +27,17 @@ impl Model for D3_1Nano2b {
     fn request_body(&self, move_options: Vec<Position>) -> String {
         // TODO (dio): replace these
         let mut moves: HashMap<String, String> = HashMap::new();
-        moves.insert(String::from("move_5_3"), String::from("Move to (5,3)."));
-        moves.insert(String::from("move_4_2"), String::from("Move to (4,2)."));
-        moves.insert(String::from("move_6_2"), String::from("Move to (6,2)."));
-        moves.insert(String::from("move_5_1"), String::from("Move to (5,1)."));
-        moves.insert(String::from("wall_H_3_4"), String::from("Wall H(3,4): blocks stepping horizontally from (3,4) up to (3,5)."));
-        moves.insert(String::from("wall_H_2_4"), String::from("Wall H(2,4): blocks stepping horizontally from (2,4) up to (2,5)."));
-        moves.insert(String::from("wall_H_3_3"), String::from("Wall V(3,3): blocks stepping vertically from (3,3) up to (3,4)."));
-        moves.insert(String::from("wall_H_2_3"), String::from("Wall H(2,3): blocks stepping horizontally from (2,3) up to (2,4)."));
+
+        for p in move_options {
+            let (mv, description) = p.label();
+            moves.insert(mv, description);
+        }
+
+        //
+        // moves.insert(String::from("wall_H_3_4"), String::from("Wall H(3,4): blocks stepping horizontally from (3,4) up to (3,5)."));
+        // moves.insert(String::from("wall_H_2_4"), String::from("Wall H(2,4): blocks stepping horizontally from (2,4) up to (2,5)."));
+        // moves.insert(String::from("wall_H_3_3"), String::from("Wall V(3,3): blocks stepping vertically from (3,3) up to (3,4)."));
+        // moves.insert(String::from("wall_H_2_3"), String::from("Wall H(2,3): blocks stepping horizontally from (2,3) up to (2,4)."));
 
         let query = D3_1Nano2BQuery {
             model: String::from(self.model.as_str()),
@@ -57,6 +60,7 @@ impl Model for D3_1Nano2b {
             serde_json::from_str(r).expect("unable to deserialize response");
 
         println!("got response: {:?}", response);
+
         Move::PlayerAdvance(Position { x: 0, y: 0 })
     }
 }

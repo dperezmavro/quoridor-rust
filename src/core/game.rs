@@ -1,4 +1,5 @@
 use crate::core::grid::Grid;
+use crate::core::mv::Move;
 use crate::core::player::Player;
 use crate::core::player_id::PlayerId;
 use crate::core::position::Position;
@@ -18,12 +19,6 @@ pub struct Game {
     pub grid: Grid,
     player_turn: PlayerId,
     pub state: GameState,
-}
-
-#[derive(Debug)]
-pub enum Move {
-    PlaceWall(Wall),
-    PlayerAdvance(Position),
 }
 
 impl Game {
