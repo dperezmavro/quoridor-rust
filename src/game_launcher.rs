@@ -182,6 +182,7 @@ mod tests {
         let q_cli = crate::cli::QuoridorCli {
             save_file: None,
             load_file: None,
+            play_against_computer: false,
         };
 
         let sfm = SaveFileManager::new();
@@ -203,6 +204,7 @@ mod tests {
         let q_cli = QuoridorCli {
             save_file: None,
             load_file: Some(String::from(save_file)),
+            play_against_computer: false,
         };
 
         let sfm = SaveFileManager {

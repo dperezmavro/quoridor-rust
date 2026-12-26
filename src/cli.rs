@@ -11,6 +11,10 @@ pub struct QuoridorCli {
     /// Number of times to greet
     #[arg(short, long, default_value = None)]
     pub save_file: Option<String>,
+
+    /// Enable NPC for player-2
+    #[arg(short, long, default_value = "false")]
+    pub play_against_computer: bool,
 }
 
 pub fn parse() -> QuoridorCli {
@@ -25,5 +29,6 @@ mod tests {
         let cli = QuoridorCli::parse();
         assert_eq!(cli.load_file, None);
         assert_eq!(cli.save_file, None);
+        assert_eq!(cli.play_against_computer, false);
     }
 }
