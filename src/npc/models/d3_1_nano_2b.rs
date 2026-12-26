@@ -24,7 +24,7 @@ impl Model for D3_1Nano2b {
         &self.model
     }
 
-    fn request_body(&self, state: &str) -> String {
+    fn request_body(&self, move_options: Vec<Position>) -> String {
         // TODO (dio): replace these
         let mut moves: HashMap<String, String> = HashMap::new();
         moves.insert(String::from("move_5_3"), String::from("Move to (5,3)."));

@@ -1,3 +1,5 @@
+use crate::core::game::Move;
+use crate::core::position::Position;
 use crate::npc::config::Config;
 use reqwest::Url;
 
@@ -12,12 +14,12 @@ impl Client {
     /// # Panics
     /// This will panic if there is a failure
     /// when performing the request
-    pub async fn ask_model(&self) {
+    pub async fn ask_model(&self, move_options: Vec<Position>) -> Move {
         println!("Calling decision model");
         let req = self
             .reqwest_cl
             .post(self.config.endpoint())
-            .body(self.config.model().request_body("TODO"))
+            .body(self.config.model().request_body(move_options))
             .build()
             .expect("Failed to build request");
 
@@ -31,9 +33,9 @@ impl Client {
             panic!("Failed to request {}", res.status());
         }
 
-        let mv = self.config.model().parse_response(
+        self.config.model().parse_response(
             res.text().await.expect("unable to read response").as_str(),
-        );
+        )
     }
 
     /// Convenience function to get formatted URL

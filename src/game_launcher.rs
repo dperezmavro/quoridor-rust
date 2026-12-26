@@ -105,15 +105,21 @@ where
             );
 
             if let Some(client) = &self.npc_client {
-
+                let opts = self.game_rounds_state.game.get_player_options();
+                let m = client.ask_model(opts).await;
             } else {
-                let res = get_mouse_pointer_state(self.ui_handler.mouse_position());
+                let res =
+                    get_mouse_pointer_state(self.ui_handler.mouse_position());
                 match &res {
                     // hovering above a wall position
                     MouseState::WallPosition(b) => {
                         // hovering above a wall position
                         if self.game_rounds_state.game.can_add_wall(*b) {
-                            draw_wall_placement_preview(&self.ui_handler, *b, turn);
+                            draw_wall_placement_preview(
+                                &self.ui_handler,
+                                *b,
+                                turn,
+                            );
                         }
 
                         if self.ui_handler.is_mouse_button_pressed()
@@ -139,9 +145,9 @@ where
 
                         if player_options.contains(pos)
                             && !self
-                            .game_rounds_state
-                            .game
-                            .is_position_occupied_by_player(pos)
+                                .game_rounds_state
+                                .game
+                                .is_position_occupied_by_player(pos)
                         {
                             draw_move_preview(&self.ui_handler, pos);
                         }
