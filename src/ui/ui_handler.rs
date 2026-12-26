@@ -1,6 +1,6 @@
 use crate::core::player::Player;
-use macroquad::color::Color;
 use macroquad::prelude::TextParams;
+use macroquad::{color::Color, math, text};
 
 pub trait UIHandler {
     async fn new() -> Self;
@@ -19,16 +19,16 @@ pub trait UIHandler {
     /// Checks whether the left mouse button is pressed
     fn is_mouse_button_pressed(&self) -> bool;
 
-    /// Needed by MacroQuad for rendering
+    /// Needed by `MacroQuad` for rendering
     async fn next_frame(&self);
 
     /// Draws the player on the grid
     fn draw_player(&self, p: &Player, highlight: bool);
 
-    /// Convenience function to wrap macroquad's draw_rectangle
+    /// Convenience function to wrap macroquad's `draw_rectangle`
     fn draw_rectangle(&self, x: f32, y: f32, w: f32, h: f32, color: Color);
 
-    /// Convenience function to wrap macroquad's draw_circle
+    /// Convenience function to wrap macroquad's `draw_circle`
     fn draw_circle(&self, x: f32, y: f32, r: f32, color: Color);
 
     fn draw_text_ex(
@@ -42,9 +42,9 @@ pub trait UIHandler {
     fn get_text_center(
         &self,
         text: impl AsRef<str>,
-        font: Option<&macroquad::text::Font>,
+        font: Option<&text::Font>,
         font_size: u16,
         font_scale: f32,
         rotation: f32,
-    ) -> macroquad::math::Vec2;
+    ) -> math::Vec2;
 }

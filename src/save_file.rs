@@ -29,7 +29,7 @@ impl SaveFile {
             self.p1_score,
             self.p2_score,
             self.current_player_id,
-            self.walls.clone(),
+            self.walls.as_ref(),
             self.players.clone(),
         )
     }
@@ -49,7 +49,7 @@ pub struct SaveFileManager {
 impl SaveFileManager {
     pub fn new() -> Self {
         Self {
-            fs: PhysicalFS::new(std::env::temp_dir()).into(),
+            fs: PhysicalFS::new(std::env::home_dir().unwrap()).into(),
         }
     }
 

@@ -41,10 +41,10 @@ impl Game {
         p1: Player,
         p2: Player,
         player_turn: PlayerId,
-        walls: Vec<Wall>,
+        walls: &Vec<Wall>,
     ) -> Self {
         let mut grid = Grid::new();
-        for w in &walls {
+        for w in walls {
             grid.place_wall(&p1, &p2, *w);
         }
         Self {
@@ -140,7 +140,6 @@ impl Game {
 
         let can_cross_over = !cross_over_position.is_empty();
         let horiz_diagonal_chain = other_player_unoccupied_positions
-            .clone()
             .filter(|_| active_player.is_neighbour(other_player))
             .filter(|_| !can_cross_over)
             .filter(|p| !position_set.contains(p))

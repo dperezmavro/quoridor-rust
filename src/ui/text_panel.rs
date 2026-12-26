@@ -1,4 +1,6 @@
 use crate::ui::ui_handler::UIHandler;
+use crate::ui::utils;
+
 use macroquad::color::BLACK;
 use macroquad::prelude::TextParams;
 use macroquad::text::Font;
@@ -24,8 +26,8 @@ const BOTTOM_PADDING_OTHER: f32 = 6.0;
 const GAME_STATS_BOX_PADDING: f32 = 5.0;
 
 /// Convenience offset for where to start drawing the text in the stats box
-const STATS_X_OFFSET: f32 = crate::ui::utils::GAME_STATS_BOX_START
-    + (crate::ui::utils::GAME_STATS_BOX_WIDTH / 2.0);
+const STATS_X_OFFSET: f32 =
+    utils::GAME_STATS_BOX_START + (utils::GAME_STATS_BOX_WIDTH / 2.0);
 
 #[derive(PartialEq, Clone, Copy)]
 pub enum TextHeading {
@@ -68,7 +70,7 @@ impl TextPanel {
         uih: &T,
         font: Option<&Font>,
         th: TextHeading,
-        texts: Vec<&str>,
+        texts: &Vec<&str>,
     ) where
         T: UIHandler,
     {
@@ -187,18 +189,18 @@ mod tests {
         let th = TextHeading::H3;
         let mui = MockUiHandler::new().await;
         let mut tp = TextPanel::new(0.0);
-        tp.draw_text(&mui, None, th, vec![]);
+        tp.draw_text(&mui, None, th, &vec![]);
 
         assert_eq!(
             tp.offset,
             GAME_STATS_BOX_PADDING * (2.0 + th.bottom_offset_factor())
         );
 
-        tp.draw_text(&mui, None, th, vec!["a", "b"]);
+        tp.draw_text(&mui, None, th, &vec!["a", "b"]);
         assert_eq!(tp.offset, 70.0,);
 
         let mut tp = TextPanel::new(0.0);
-        tp.draw_text(&mui, None, th, vec!["a", "b", "c"]);
+        tp.draw_text(&mui, None, th, &vec!["a", "b", "c"]);
         assert_eq!(tp.offset, 70.0,);
     }
 }
