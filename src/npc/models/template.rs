@@ -38,7 +38,7 @@ A history of existing moves is given below:
 Game started: Player_1 starts at (4,0), Player_2 starts at (4,8).
 {{move_history}}
 
-Available moves:
+Available choices of actions (including moves and wall placements):
 {{available_moves}}
 
 The latest positions of the players are given bellow:

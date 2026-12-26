@@ -26,7 +26,7 @@ Left-click a groove between tiles to place a wall for the current player. Left-c
 ![main-gui-example-1.png](docs/main-gui-example-1.png)
 
 # AI NPC
-You can optionally play this game locally against an AI bot! the default model currently is [d3:4b](https://ollama.com/library/d3) as it is a good balance between resource utilisation and speed. 
+You can optionally play this game locally against an AI bot! the default model currently is [d3:4b](https://ollama.com/library/d3) as it is a good balance between resource utilisation and speed.
 
 Follow the following commands to run this with Ollama:
 ```

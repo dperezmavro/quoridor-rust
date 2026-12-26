@@ -153,13 +153,13 @@ impl Grid {
         }
     }
 
-    fn add_wall(&mut self, b: Wall) {
-        match b.orientation {
+    fn add_wall(&mut self, w: &Wall) {
+        match w.orientation {
             Orientation::Horizontal => {
-                self.horizontal_walls.push(b);
+                self.horizontal_walls.push(*w);
             }
             Orientation::Vertical => {
-                self.vertical_walls.push(b);
+                self.vertical_walls.push(*w);
             }
         }
     }
@@ -175,9 +175,9 @@ impl Grid {
         })
     }
 
-    pub fn place_wall(&mut self, p1: &Player, p2: &Player, b: Wall) -> bool {
-        if self.can_place_wall(p1, p2, b) {
-            self.add_wall(b);
+    pub fn place_wall(&mut self, p1: &Player, p2: &Player, w: &Wall) -> bool {
+        if self.can_place_wall(p1, p2, w) {
+            self.add_wall(w);
             return true;
         }
         false
@@ -187,20 +187,19 @@ impl Grid {
         &mut self,
         p1: &Player,
         p2: &Player,
-        b: Wall,
+        w: &Wall,
     ) -> bool {
-        if b.placement.tile >= NUM_TILES - 1
-            || b.placement.lane >= NUM_TILES - 1
+        if w.placement.tile >= NUM_TILES - 1
+            || w.placement.lane >= NUM_TILES - 1
         {
             return false;
         }
-        if !self.intersects_existing_walls(&b) && self.is_wall_position_free(&b)
-        {
-            self.add_wall(b);
+        if !self.intersects_existing_walls(w) && self.is_wall_position_free(w) {
+            self.add_wall(w);
 
             let res = self.can_player_reach_goal(p1)
                 && self.can_player_reach_goal(p2);
-            self.pop_last_wall(&b);
+            self.pop_last_wall(w);
             return res;
         }
         false
@@ -226,7 +225,7 @@ mod tests {
             let mut grid = Grid::new();
             let p1 = Player::new(String::new(), PlayerId::One);
             let p2 = Player::new(String::new(), PlayerId::Two);
-            let success = grid.place_wall(&p1, &p2, *b);
+            let success = grid.place_wall(&p1, &p2, b);
             assert!(!success);
         }
     }
@@ -237,13 +236,13 @@ mod tests {
         let p1 = Player::new(String::new(), PlayerId::One);
         let p2 = Player::new(String::new(), PlayerId::Two);
 
-        let b1 = Wall::new(Placement::new(0, 0), Orientation::Horizontal);
+        let b1 = &Wall::new(Placement::new(0, 0), Orientation::Horizontal);
         assert!(grid.place_wall(&p1, &p2, b1));
 
-        let b2 = Wall::new(Placement::new(1, 0), Orientation::Horizontal);
+        let b2 = &Wall::new(Placement::new(1, 0), Orientation::Horizontal);
         assert!(!grid.place_wall(&p1, &p2, b2));
 
-        let b3 = Wall::new(Placement::new(3, 0), Orientation::Horizontal);
+        let b3 = &Wall::new(Placement::new(3, 0), Orientation::Horizontal);
         assert!(grid.place_wall(&p1, &p2, b3));
         assert!(!grid.place_wall(&p1, &p2, b3));
     }
@@ -261,11 +260,11 @@ mod tests {
         let mut g = Grid::new();
         let p1 = Player::new(String::new(), PlayerId::One);
         let p2 = Player::new(String::new(), PlayerId::Two);
-        let results: bool = tests.iter().all(|b| g.place_wall(&p1, &p2, *b));
+        let results: bool = tests.iter().all(|b| g.place_wall(&p1, &p2, b));
         assert!(results);
 
         // wall that makes the grid illegal
-        let b = Wall::new(Placement::new(4, 6), Orientation::Vertical);
+        let b = &Wall::new(Placement::new(4, 6), Orientation::Vertical);
         assert!(!g.can_place_wall(&p1, &p2, b));
         assert!(!g.place_wall(&p1, &p2, b));
     }
@@ -284,7 +283,7 @@ mod tests {
             let p1 = Player::new(String::new(), PlayerId::One);
             let p2 = Player::new(String::new(), PlayerId::Two);
 
-            let results: bool = t.iter().all(|b| g.place_wall(&p1, &p2, *b));
+            let results: bool = t.iter().all(|b| g.place_wall(&p1, &p2, b));
             assert!(results);
         }
     }
@@ -328,7 +327,7 @@ mod tests {
         let mut g = Grid::new();
         let result = g.get_reachable_neighbour_positions(&Position::new(0, 0));
         assert_eq!(result.len(), 2);
-        let b = Wall::new(Placement::new(0, 0), Orientation::Horizontal);
+        let b = &Wall::new(Placement::new(0, 0), Orientation::Horizontal);
         assert!(g.place_wall(&p1, &p2, b));
         let result = g.get_reachable_neighbour_positions(&Position::new(0, 0));
         assert_eq!(1, result.len());
@@ -336,7 +335,7 @@ mod tests {
 
         // place vertical wall
         let mut g = Grid::new();
-        let b = Wall::new(Placement::new(0, 0), Orientation::Vertical);
+        let b = &Wall::new(Placement::new(0, 0), Orientation::Vertical);
         assert!(g.place_wall(&p1, &p2, b));
         let result = g.get_reachable_neighbour_positions(&Position::new(0, 0));
         assert_eq!(1, result.len());
@@ -344,7 +343,7 @@ mod tests {
 
         // place vertical wall mid-grid
         let mut g = Grid::new();
-        let b = Wall::new(Placement::new(4, 0), Orientation::Horizontal);
+        let b = &Wall::new(Placement::new(4, 0), Orientation::Horizontal);
         assert!(g.place_wall(&p1, &p2, b));
         let result = g.get_reachable_neighbour_positions(&Position::new(4, 0));
         assert_eq!(2, result.len());
@@ -354,7 +353,7 @@ mod tests {
 
         // place vertical wall mid-grid
         let mut g = Grid::new();
-        let b = Wall::new(Placement::new(0, 3), Orientation::Vertical);
+        let b = &Wall::new(Placement::new(0, 3), Orientation::Vertical);
         assert!(g.place_wall(&p1, &p2, b));
         let result = g.get_reachable_neighbour_positions(&Position::new(4, 0));
         assert_eq!(2, result.len());
@@ -369,8 +368,8 @@ mod tests {
         let p2 = Player::new(String::new(), PlayerId::Two);
         let mut p3 = Player::new(String::new(), PlayerId::Two);
         p3.position = Position { x: 4, y: 1 };
-        let b1 = Wall::new(Placement::new(0, 3), Orientation::Vertical);
-        let b2 = Wall::new(Placement::new(0, 4), Orientation::Vertical);
+        let b1 = &Wall::new(Placement::new(0, 3), Orientation::Vertical);
+        let b2 = &Wall::new(Placement::new(0, 4), Orientation::Vertical);
 
         // place vertical wall mid-grid
         let mut g = Grid::new();
@@ -413,7 +412,7 @@ mod tests {
         let p1 = Player::new(String::new(), PlayerId::One);
         let p2 = Player::new(String::new(), PlayerId::Two);
         let wall = &Wall::new(Placement::new(0, 0), Orientation::Horizontal);
-        assert!(g.place_wall(&p1, &p2, *wall));
+        assert!(g.place_wall(&p1, &p2, wall));
         assert!(g.can_player_reach_goal(&p1));
         assert!(g.can_player_reach_goal(&p2));
 
@@ -468,8 +467,8 @@ mod tests {
         for t in tests.iter() {
             let mut g = Grid::new();
             t.0.iter().for_each(|wall| {
-                assert!(g.can_place_wall(&t.1, &t.2, *wall), "{:?}", wall);
-                assert!(g.place_wall(&t.1, &t.2, *wall), "{:?}", wall);
+                assert!(g.can_place_wall(&t.1, &t.2, wall), "{:?}", wall);
+                assert!(g.place_wall(&t.1, &t.2, wall), "{:?}", wall);
             });
 
             assert_eq!(t.0.len(), g.walls().len());
@@ -525,10 +524,10 @@ mod tests {
         let mut p1 = Player::new(String::from("t"), PlayerId::One);
         let mut p2 = Player::new(String::from("b"), PlayerId::Two);
 
-        assert!(walls.iter().all(|wall| g.place_wall(&p1, &p2, *wall)));
+        assert!(walls.iter().all(|wall| g.place_wall(&p1, &p2, wall)));
 
         let wall_dividing_board =
-            Wall::new(Placement::new(4, 6), Orientation::Vertical);
+            &Wall::new(Placement::new(4, 6), Orientation::Vertical);
         assert!(!g.place_wall(&p1, &p2, wall_dividing_board));
         assert!(g.can_player_reach_goal(&p1));
         assert!(g.can_player_reach_goal(&p2));
@@ -576,18 +575,18 @@ mod tests {
     /********************************************/
     #[test]
     fn can_place_weird_walls() {
-        let b1 = Wall::new(Placement::new(0, 1), Orientation::Horizontal);
-        let b2 = Wall::new(Placement::new(0, 1), Orientation::Vertical);
-        let b3 = Wall::new(Placement::new(0, 0), Orientation::Vertical);
+        let b1 = &Wall::new(Placement::new(0, 1), Orientation::Horizontal);
+        let b2 = &Wall::new(Placement::new(0, 1), Orientation::Vertical);
+        let b3 = &Wall::new(Placement::new(0, 0), Orientation::Vertical);
         let mut g = Grid::new();
         let p1 = Player::new(String::new(), PlayerId::One);
         let p2 = Player::new(String::new(), PlayerId::Two);
 
-        assert!(!g.intersects_existing_walls(&b1));
+        assert!(!g.intersects_existing_walls(b1));
         assert!(g.place_wall(&p1, &p2, b1));
-        assert!(!g.intersects_existing_walls(&b2));
+        assert!(!g.intersects_existing_walls(b2));
         assert!(g.place_wall(&p1, &p2, b2));
-        assert!(!g.intersects_existing_walls(&b3));
+        assert!(!g.intersects_existing_walls(b3));
         assert!(g.place_wall(&p1, &p2, b3));
     }
 
@@ -601,24 +600,24 @@ mod tests {
         let p2 = Player::new(String::new(), PlayerId::Two);
 
         let mut g = Grid::new();
-        let b1 = Wall::new(Placement::new(4, 3), Orientation::Horizontal);
-        let b2 = Wall::new(Placement::new(3, 4), Orientation::Vertical);
+        let b1 = &Wall::new(Placement::new(4, 3), Orientation::Horizontal);
+        let b2 = &Wall::new(Placement::new(3, 4), Orientation::Vertical);
         assert!(g.place_wall(&p1, &p2, b1));
-        assert!(g.intersects_existing_walls(&b2));
+        assert!(g.intersects_existing_walls(b2));
         assert!(!g.place_wall(&p1, &p2, b2));
 
         let mut g = Grid::new();
-        let b1 = Wall::new(Placement::new(3, 4), Orientation::Vertical);
-        let b2 = Wall::new(Placement::new(4, 3), Orientation::Horizontal);
+        let b1 = &Wall::new(Placement::new(3, 4), Orientation::Vertical);
+        let b2 = &Wall::new(Placement::new(4, 3), Orientation::Horizontal);
         assert!(g.place_wall(&p1, &p2, b1));
-        assert!(g.intersects_existing_walls(&b2));
+        assert!(g.intersects_existing_walls(b2));
         assert!(!g.place_wall(&p1, &p2, b2));
 
         let mut g = Grid::new();
-        let b1 = Wall::new(Placement::new(0, 0), Orientation::Horizontal);
-        let b2 = Wall::new(Placement::new(0, 0), Orientation::Vertical);
+        let b1 = &Wall::new(Placement::new(0, 0), Orientation::Horizontal);
+        let b2 = &Wall::new(Placement::new(0, 0), Orientation::Vertical);
         assert!(g.place_wall(&p1, &p2, b1));
-        assert!(g.intersects_existing_walls(&b2));
+        assert!(g.intersects_existing_walls(b2));
         assert!(!g.place_wall(&p1, &p2, b2));
     }
 
@@ -647,7 +646,7 @@ mod tests {
 
             placement: Placement::new(5, 6),
         };
-        assert!(g.place_wall(p1, p2, *b1));
+        assert!(g.place_wall(p1, p2, b1));
         assert!(!g.intersects_existing_walls(b2));
         assert!(!g.intersects_existing_walls(b3));
         assert!(!g.intersects_existing_walls(b4));
@@ -700,8 +699,8 @@ mod tests {
         let p2 = Player::new(String::new(), PlayerId::Two);
         for t in tests.iter() {
             let mut grid = Grid::new();
-            assert!(grid.place_wall(&p1, &p2, t.0));
-            assert!(!grid.place_wall(&p1, &p2, t.1));
+            assert!(grid.place_wall(&p1, &p2, &t.0));
+            assert!(!grid.place_wall(&p1, &p2, &t.1));
         }
     }
 
@@ -780,9 +779,9 @@ mod tests {
         let p2 = Player::new(String::new(), PlayerId::Two);
         for t in tests {
             let mut grid = Grid::new();
-            assert!(grid.place_wall(&p1, &p2, t.0));
+            assert!(grid.place_wall(&p1, &p2, &t.0));
             assert!(
-                grid.place_wall(&p1, &p2, t.1),
+                grid.place_wall(&p1, &p2, &t.1),
                 "existing {:?} and new {:?} intersect",
                 t.0,
                 t.1,
@@ -799,25 +798,25 @@ mod tests {
         assert!(grid.can_place_wall(
             &p1,
             &p2,
-            Wall::new(Placement { tile: 4, lane: 4 }, Orientation::Horizontal)
+            &Wall::new(Placement { tile: 4, lane: 4 }, Orientation::Horizontal)
         ));
 
         assert!(grid.can_place_wall(
             &p1,
             &p2,
-            Wall::new(Placement { tile: 4, lane: 7 }, Orientation::Horizontal)
+            &Wall::new(Placement { tile: 4, lane: 7 }, Orientation::Horizontal)
         ));
 
         assert!(!grid.can_place_wall(
             &p1,
             &p2,
-            Wall::new(Placement { tile: 4, lane: 8 }, Orientation::Horizontal)
+            &Wall::new(Placement { tile: 4, lane: 8 }, Orientation::Horizontal)
         ));
 
         assert!(!grid.can_place_wall(
             &p1,
             &p2,
-            Wall::new(Placement { tile: 8, lane: 4 }, Orientation::Horizontal)
+            &Wall::new(Placement { tile: 8, lane: 4 }, Orientation::Horizontal)
         ));
     }
 }

@@ -2,7 +2,10 @@
 
 use crate::core::game::GameState;
 use crate::core::game_rounds_state::GameRoundsState;
+use crate::core::grid::NUM_TILES;
 use crate::core::mv::Move;
+use crate::core::orientation::Orientation;
+use crate::core::placement::Placement;
 use crate::core::player::NUM_WALLS;
 use crate::core::player_id::PlayerId;
 use crate::core::wall::Wall;
@@ -112,6 +115,29 @@ where
             {
                 let player_2_options =
                     self.game_rounds_state.game.get_player_options();
+
+                let mut wall_placement_options = Vec::<Move>::new();
+                // check if player 2 has walls remaining
+                if self.game_rounds_state.game.player_wall_counts().1 < 10 {
+                    for orientation in
+                        [Orientation::Horizontal, Orientation::Vertical]
+                    {
+                        for lane in 0..NUM_TILES - 1 {
+                            for tile in 0..NUM_TILES {
+                                let w = Wall {
+                                    orientation,
+                                    placement: Placement { lane, tile },
+                                };
+                                if self.game_rounds_state.game.can_add_wall(&w)
+                                {
+                                    wall_placement_options
+                                        .push(Move::PlaceWall(w))
+                                }
+                            }
+                        }
+                    }
+                }
+
                 let m = client
                     .ask_model(
                         &player_2_options,
@@ -131,7 +157,7 @@ where
                     // hovering above a wall position
                     MouseState::WallPosition(b) => {
                         // hovering above a wall position
-                        if self.game_rounds_state.game.can_add_wall(*b) {
+                        if self.game_rounds_state.game.can_add_wall(b) {
                             draw_wall_placement_preview(
                                 &self.ui_handler,
                                 *b,
@@ -140,7 +166,7 @@ where
                         }
 
                         if self.ui_handler.is_mouse_button_pressed()
-                            && self.game_rounds_state.game.can_add_wall(*b)
+                            && self.game_rounds_state.game.can_add_wall(b)
                         {
                             let m = &Move::PlaceWall(*b);
                             history.push(Move::PlaceWall(*b));
