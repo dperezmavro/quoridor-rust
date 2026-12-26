@@ -3,6 +3,7 @@ use crate::core::game_rounds_state::GameRoundsState;
 use crate::core::player::NUM_WALLS;
 use crate::core::player_id::PlayerId;
 use crate::core::wall::Wall;
+use crate::npc::client::Client;
 use crate::save_file::SaveFileManager;
 use crate::ui::ui_handler::UIHandler;
 use crate::ui::utils::{
@@ -17,15 +18,12 @@ pub struct GameLauncher<T>
 where
     T: UIHandler,
 {
-    // q_cli: QuoridorCli,
     load_file: Option<String>,
     ui_handler: T,
     sfm: SaveFileManager,
     game_rounds_state: Rc<RefCell<GameRoundsState>>,
-    npc_config: Option<NPCConfig>,
+    npc_client: Option<Client>,
 }
-
-struct NPCConfig {}
 
 impl<T> GameLauncher<T>
 where
@@ -37,8 +35,12 @@ where
             ui_handler,
             sfm,
             game_rounds_state: Rc::new(RefCell::new(GameRoundsState::new())),
-            npc_config: None,
+            npc_client: None,
         }
+    }
+
+    pub fn enable_npc(&mut self) {
+        self.npc_client = Some(Client::default());
     }
 
     pub fn new_from_file(
@@ -51,7 +53,9 @@ where
             ui_handler,
             sfm,
             game_rounds_state: Rc::new(RefCell::new(GameRoundsState::new())),
-            npc_config: None,
+
+            // TODO (dio): this should be fixed too
+            npc_client: None,
         }
     }
 
