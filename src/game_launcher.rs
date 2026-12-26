@@ -104,53 +104,57 @@ where
                 turn != PlayerId::One,
             );
 
-            let res = get_mouse_pointer_state(self.ui_handler.mouse_position());
-            match &res {
-                // hovering above a wall position
-                MouseState::WallPosition(b) => {
-                    // hovering above a wall position
-                    if self.game_rounds_state.game.can_add_wall(*b) {
-                        draw_wall_placement_preview(&self.ui_handler, *b, turn);
-                    }
+            if let Some(client) = &self.npc_client {
 
-                    if self.ui_handler.is_mouse_button_pressed()
-                        && self.game_rounds_state.game.can_add_wall(*b)
-                    {
-                        let wall_placed = self
-                            .game_rounds_state
-                            .game
-                            .process_move(&Move::PlaceWall(*b));
-                        if wall_placed {
-                            walls.push(*b);
+            } else {
+                let res = get_mouse_pointer_state(self.ui_handler.mouse_position());
+                match &res {
+                    // hovering above a wall position
+                    MouseState::WallPosition(b) => {
+                        // hovering above a wall position
+                        if self.game_rounds_state.game.can_add_wall(*b) {
+                            draw_wall_placement_preview(&self.ui_handler, *b, turn);
+                        }
+
+                        if self.ui_handler.is_mouse_button_pressed()
+                            && self.game_rounds_state.game.can_add_wall(*b)
+                        {
+                            let wall_placed = self
+                                .game_rounds_state
+                                .game
+                                .process_move(&Move::PlaceWall(*b));
+                            if wall_placed {
+                                walls.push(*b);
+                            }
                         }
                     }
-                }
-                MouseState::RowCol(pos) => {
-                    let player_options =
-                        self.game_rounds_state.game.get_player_options();
-                    highlight_player_options(
-                        &self.ui_handler,
-                        turn,
-                        &player_options,
-                    );
+                    MouseState::RowCol(pos) => {
+                        let player_options =
+                            self.game_rounds_state.game.get_player_options();
+                        highlight_player_options(
+                            &self.ui_handler,
+                            turn,
+                            &player_options,
+                        );
 
-                    if player_options.contains(pos)
-                        && !self
+                        if player_options.contains(pos)
+                            && !self
                             .game_rounds_state
                             .game
                             .is_position_occupied_by_player(pos)
-                    {
-                        draw_move_preview(&self.ui_handler, pos);
-                    }
+                        {
+                            draw_move_preview(&self.ui_handler, pos);
+                        }
 
-                    if self.ui_handler.is_mouse_button_pressed() {
-                        self.game_rounds_state
-                            .game
-                            .process_move(&Move::PlayerAdvance(*pos));
+                        if self.ui_handler.is_mouse_button_pressed() {
+                            self.game_rounds_state
+                                .game
+                                .process_move(&Move::PlayerAdvance(*pos));
+                        }
                     }
+                    // anything else isn't drawable
+                    _ => {}
                 }
-                // anything else isn't drawable
-                _ => {}
             }
 
             self.ui_handler.next_frame().await;
