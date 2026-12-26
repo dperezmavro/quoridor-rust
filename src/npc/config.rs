@@ -31,7 +31,7 @@ impl Config {
 impl Default for Config {
     fn default() -> Self {
         Self {
-            model: Box::new(D3_1Nano2b::new()),
+            model: Box::new(D3_1Nano2b::default()),
             endpoint: String::from(DEFAULT_ENDPOINT),
         }
     }
