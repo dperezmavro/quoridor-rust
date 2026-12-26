@@ -1,10 +1,14 @@
 use crate::cli::QuoridorCli;
 use crate::core::game_rounds_state::GameRoundsState;
-use crate::game_loop;
 use crate::save_file::SaveFileManager;
 use crate::ui::ui_handler::UIHandler;
 use std::cell::RefCell;
 use std::rc::Rc;
+use crate::core::game::{GameState, Move};
+use crate::core::player::NUM_WALLS;
+use crate::core::player_id::PlayerId;
+use crate::core::wall::Wall;
+use crate::ui::utils::{draw_placed_wall, get_mouse_pointer_state, MouseState, draw_wall_placement_preview, highlight_player_options, draw_move_preview};
 
 pub struct GameLauncher<T>
 where
@@ -58,7 +62,7 @@ where
     }
 }
 
-impl<T> Drop for crate::GameLauncher<T>
+impl<T> Drop for GameLauncher<T>
 where
     T: UIHandler,
 {
@@ -67,6 +71,81 @@ where
             "Game launcher dropped, saving file: {}",
             self.sfm.save_file(self.game_rounds_state.clone())
         );
+    }
+}
+
+/// Runs the game loop for a single game
+async fn game_loop<T>(
+    grs: Rc<RefCell<GameRoundsState>>,
+    ui: &T,
+    scores: (usize, usize),
+) -> PlayerId
+where
+    T: UIHandler,
+{
+    let mut walls: Vec<Wall> = Vec::with_capacity(2 * NUM_WALLS);
+    loop {
+        ui.draw_game_base(grs.borrow().game.player_wall_counts(), scores);
+
+        // draw walls that have already been placed
+        for b in &walls {
+            draw_placed_wall(ui, *b);
+        }
+
+        // draw players
+        ui.draw_player(
+            &grs.borrow().game.p1,
+            grs.borrow().game.get_player_turn() == PlayerId::One,
+        );
+        ui.draw_player(
+            &grs.borrow().game.p2,
+            grs.borrow().game.get_player_turn() != PlayerId::One,
+        );
+
+        let res = get_mouse_pointer_state(ui.mouse_position());
+        let turn = grs.borrow().game.get_player_turn();
+        match &res {
+            // hovering above a wall position
+            MouseState::WallPosition(b) => {
+                // hovering above a wall position
+                if grs.borrow_mut().game.can_add_wall(*b) {
+                    draw_wall_placement_preview(ui, *b, turn);
+                }
+
+                if ui.is_mouse_button_pressed()
+                    && grs.borrow_mut().game.can_add_wall(*b)
+                {
+                    let wall_placed =
+                        grs.borrow_mut().game.process_move(Move::PlaceWall(*b));
+                    if wall_placed {
+                        walls.push(*b);
+                    }
+                }
+            }
+            MouseState::RowCol(pos) => {
+                let player_options = grs.borrow().game.get_player_options();
+                highlight_player_options(ui, turn, &player_options);
+
+                if player_options.contains(pos)
+                    && !grs.borrow().game.is_position_occupied_by_player(pos)
+                {
+                    draw_move_preview(ui, pos);
+                }
+
+                if ui.is_mouse_button_pressed() {
+                    grs.borrow_mut()
+                        .game
+                        .process_move(Move::PlayerAdvance(*pos));
+                }
+            }
+            // anything else isn't drawable
+            _ => {}
+        }
+
+        ui.next_frame().await;
+        if let GameState::GameFinished(player_turn) = grs.borrow().game.state {
+            return player_turn;
+        }
     }
 }
 
@@ -158,6 +237,12 @@ mod tests {
     const TILE_COORD_5: f32 = 460.0;
     const TILE_COORD_6: f32 = 520.0;
     const TILE_COORD_7: f32 = 600.0;
+
+
+    const WALL_LANE_0_COORD: f32 = 120.0;
+    const WALL_LANE_1_COORD: f32 = 190.0;
+
+
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn test_game_setup() {
         let mut mui = MockUiHandler::new().await;
@@ -236,6 +321,128 @@ mod tests {
             gl.game_rounds_state.borrow().game.get_player_turn()
         );
 
+        gl.run().await;
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn test_straight_move_no_walls() {
+        let gg = GameRoundsState::new();
+
+        let mut mui = MockUiHandler::new().await;
+        let click_coordinates = RefCell::new(VecDeque::from([
+            (TILE_COORD_4, TILE_COORD_1), // p1 - y = 1
+            (TILE_COORD_4, TILE_COORD_7), // p2 - y = 7
+            (TILE_COORD_4, TILE_COORD_2), // p1 - y = 2
+            (TILE_COORD_4, TILE_COORD_6), // p2 - y = 6
+            (TILE_COORD_4, TILE_COORD_3), // p1 - y = 3
+            (TILE_COORD_4, TILE_COORD_5), // p2 - y = 5
+            (TILE_COORD_4, TILE_COORD_4), // p1 - y = 4
+            (TILE_COORD_4, TILE_COORD_3), // p2 - y = 3
+            (TILE_COORD_4, TILE_COORD_5), // p1 - y = 5
+            (TILE_COORD_4, TILE_COORD_2), // p2 - y = 2
+            (TILE_COORD_4, TILE_COORD_6), // p1 - y = 6
+            (TILE_COORD_4, TILE_COORD_1), // p2 - y = 1
+            (TILE_COORD_4, TILE_COORD_7), // p1 - y = 7
+            (TILE_COORD_4, TILE_COORD_0), // p2 - y = 0
+        ]));
+        mui.click_coordinates = click_coordinates;
+        assert_eq!(
+            PlayerId::Two,
+            game_loop(Rc::new(RefCell::new(gg)), &mui, (0, 0)).await
+        );
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn test_place_walls() {
+        let gg = GameRoundsState::new();
+
+        let mut mui = MockUiHandler::new().await;
+        let click_coordinates = RefCell::new(VecDeque::from([
+            (WALL_LANE_0_COORD, TILE_COORD_0), // p1 place wall vertical in 0,0
+            (WALL_LANE_1_COORD, TILE_COORD_2), // p1 place wall vertical in 1,2
+            (TILE_COORD_4, TILE_COORD_1),      // p1 - y = 1
+            (TILE_COORD_4, TILE_COORD_7),      // p2 - y = 7
+            (TILE_COORD_4, TILE_COORD_2),      // p1 - y = 2
+            (TILE_COORD_4, TILE_COORD_6),      // p2 - y = 6
+            (TILE_COORD_4, TILE_COORD_3),      // p1 - y = 3
+            (TILE_COORD_4, TILE_COORD_5),      // p2 - y = 5
+            (TILE_COORD_4, TILE_COORD_4),      // p1 - y = 4
+            (TILE_COORD_4, TILE_COORD_3),      // p2 - y = 3
+            (TILE_COORD_4, TILE_COORD_5),      // p1 - y = 5
+            (TILE_COORD_4, TILE_COORD_2),      // p2 - y = 2
+            (TILE_COORD_4, TILE_COORD_6),      // p1 - y = 6
+            (TILE_COORD_4, TILE_COORD_1),      // p2 - y = 1
+            (TILE_COORD_4, TILE_COORD_7),      // p1 - y = 7
+            (TILE_COORD_4, TILE_COORD_0),      // p2 - y = 0
+        ]));
+        mui.click_coordinates = click_coordinates;
+        assert_eq!(
+            PlayerId::Two,
+            game_loop(Rc::new(RefCell::new(gg)), &mui, (0, 0)).await
+        );
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn test_random_click() {
+        let gg = GameRoundsState::new();
+
+        let mut mui = MockUiHandler::new().await;
+        let click_coordinates = RefCell::new(VecDeque::from([
+            (10.0, 10.0),                 // random click - p1
+            (2.5, 120.5),                 // random click - p1
+            (TILE_COORD_4, TILE_COORD_1), // p1 - y = 1
+            (TILE_COORD_4, TILE_COORD_7), // p2 - y = 7
+            (TILE_COORD_4, TILE_COORD_2), // p1 - y = 2
+            (TILE_COORD_4, TILE_COORD_6), // p2 - y = 6
+            (TILE_COORD_4, TILE_COORD_3), // p1 - y = 3
+            (150.0, 850.0),               // random click p2
+            (TILE_COORD_4, TILE_COORD_5), // p2 - y = 5
+            (TILE_COORD_4, TILE_COORD_4), // p1 - y = 4
+            (TILE_COORD_4, TILE_COORD_3), // p2 - y = 3
+            (TILE_COORD_4, TILE_COORD_5), // p1 - y = 5
+            (TILE_COORD_4, TILE_COORD_2), // p2 - y = 2
+            (TILE_COORD_4, TILE_COORD_6), // p1 - y = 6
+            (TILE_COORD_4, TILE_COORD_1), // p2 - y = 1
+            (TILE_COORD_4, TILE_COORD_7), // p1 - y = 7
+            (TILE_COORD_4, TILE_COORD_0), // p2 - y = 0
+        ]));
+        mui.click_coordinates = click_coordinates;
+        assert_eq!(
+            PlayerId::Two,
+            game_loop(Rc::new(RefCell::new(gg)), &mui, (0, 0)).await
+        );
+    }
+
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn test_game_setup_straight_move_no_walls() {
+        let mut mui = MockUiHandler::new().await;
+        let click_coordinates = RefCell::new(VecDeque::from([
+            (TILE_COORD_4, TILE_COORD_1), // p1 - y = 1
+            (TILE_COORD_4, TILE_COORD_7), // p2 - y = 7
+            (TILE_COORD_4, TILE_COORD_2), // p1 - y = 2
+            (TILE_COORD_4, TILE_COORD_6), // p2 - y = 6
+            (TILE_COORD_4, TILE_COORD_3), // p1 - y = 3
+            (TILE_COORD_4, TILE_COORD_5), // p2 - y = 5
+            (TILE_COORD_4, TILE_COORD_4), // p1 - y = 4
+            (TILE_COORD_4, TILE_COORD_3), // p2 - y = 3
+            (TILE_COORD_4, TILE_COORD_5), // p1 - y = 5
+            (TILE_COORD_4, TILE_COORD_2), // p2 - y = 2
+            (TILE_COORD_4, TILE_COORD_6), // p1 - y = 6
+            (TILE_COORD_4, TILE_COORD_1), // p2 - y = 1
+            (TILE_COORD_4, TILE_COORD_7), // p1 - y = 7
+            (TILE_COORD_4, TILE_COORD_0), // p2 - y = 0
+        ]));
+        mui.click_coordinates = click_coordinates;
+
+        let q_cli = crate::cli::QuoridorCli {
+            save_file: None,
+            load_file: None,
+            play_against_computer: false,
+        };
+
+        let sfm = SaveFileManager::new();
+        let mut gl = GameLauncher::new(q_cli, mui, sfm);
+        gl.setup();
         gl.run().await;
     }
 }
