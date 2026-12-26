@@ -1,14 +1,18 @@
 use crate::cli::QuoridorCli;
-use crate::core::game_rounds_state::GameRoundsState;
-use crate::save_file::SaveFileManager;
-use crate::ui::ui_handler::UIHandler;
-use std::cell::RefCell;
-use std::rc::Rc;
 use crate::core::game::{GameState, Move};
+use crate::core::game_rounds_state::GameRoundsState;
 use crate::core::player::NUM_WALLS;
 use crate::core::player_id::PlayerId;
 use crate::core::wall::Wall;
-use crate::ui::utils::{draw_placed_wall, get_mouse_pointer_state, MouseState, draw_wall_placement_preview, highlight_player_options, draw_move_preview};
+use crate::save_file::SaveFileManager;
+use crate::ui::ui_handler::UIHandler;
+use crate::ui::utils::{
+    MouseState, draw_move_preview, draw_placed_wall,
+    draw_wall_placement_preview, get_mouse_pointer_state,
+    highlight_player_options,
+};
+use std::cell::RefCell;
+use std::rc::Rc;
 
 pub struct GameLauncher<T>
 where
@@ -238,10 +242,8 @@ mod tests {
     const TILE_COORD_6: f32 = 520.0;
     const TILE_COORD_7: f32 = 600.0;
 
-
     const WALL_LANE_0_COORD: f32 = 120.0;
     const WALL_LANE_1_COORD: f32 = 190.0;
-
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn test_game_setup() {

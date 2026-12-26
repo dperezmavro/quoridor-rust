@@ -29,6 +29,6 @@ mod tests {
         let cli = QuoridorCli::parse();
         assert_eq!(cli.load_file, None);
         assert_eq!(cli.save_file, None);
-        assert_eq!(cli.play_against_computer, false);
+        assert!(!cli.play_against_computer);
     }
 }
