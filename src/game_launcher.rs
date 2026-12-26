@@ -11,9 +11,6 @@ use crate::ui::utils::{
     draw_wall_placement_preview, get_mouse_pointer_state,
     highlight_player_options,
 };
-use std::cell::RefCell;
-use std::rc::Rc;
-
 pub struct GameLauncher<T>
 where
     T: UIHandler,
@@ -21,7 +18,7 @@ where
     load_file: Option<String>,
     ui_handler: T,
     sfm: SaveFileManager,
-    game_rounds_state: Rc<RefCell<GameRoundsState>>,
+    game_rounds_state: GameRoundsState,
     npc_client: Option<Client>,
 }
 
@@ -34,7 +31,7 @@ where
             load_file: None,
             ui_handler,
             sfm,
-            game_rounds_state: Rc::new(RefCell::new(GameRoundsState::new())),
+            game_rounds_state: GameRoundsState::new(),
             npc_client: None,
         }
     }
@@ -52,7 +49,7 @@ where
             load_file: Some(file),
             ui_handler,
             sfm,
-            game_rounds_state: Rc::new(RefCell::new(GameRoundsState::new())),
+            game_rounds_state: GameRoundsState::new(),
 
             // TODO (dio): this should be fixed too
             npc_client: None,
@@ -69,17 +66,100 @@ where
             grs = sf.to_game_round_state();
         }
 
-        self.game_rounds_state = Rc::new(RefCell::new(grs));
+        self.game_rounds_state = grs;
     }
+
+    /// Runs the game loop for a single game
 
     pub async fn run(&mut self) {
         println!("[*] Game start!");
-        let scores = self.game_rounds_state.borrow().scores();
-        let winner_id =
-            game_loop(self.game_rounds_state.clone(), &self.ui_handler, scores)
-                .await;
-        self.game_rounds_state.borrow_mut().record_win(winner_id);
-        self.game_rounds_state.borrow_mut().new_game();
+        let scores = self.game_rounds_state.scores();
+        let winner_id = self.game_loop(scores).await;
+        self.game_rounds_state.record_win(winner_id);
+        self.game_rounds_state.new_game();
+    }
+
+    pub async fn game_loop(&mut self, scores: (usize, usize)) -> PlayerId {
+        let mut walls: Vec<Wall> = Vec::with_capacity(2 * NUM_WALLS);
+        loop {
+            self.ui_handler.draw_game_base(
+                self.game_rounds_state.game.player_wall_counts(),
+                scores,
+            );
+
+            // draw walls that have already been placed
+            for b in &walls {
+                draw_placed_wall(&self.ui_handler, *b);
+            }
+
+            let turn = self.game_rounds_state.game.get_player_turn();
+
+            // draw players
+            self.ui_handler.draw_player(
+                &self.game_rounds_state.game.p1,
+                turn == PlayerId::One,
+            );
+            self.ui_handler.draw_player(
+                &self.game_rounds_state.game.p2,
+                turn != PlayerId::One,
+            );
+
+            let res = get_mouse_pointer_state(self.ui_handler.mouse_position());
+            match &res {
+                // hovering above a wall position
+                MouseState::WallPosition(b) => {
+                    // hovering above a wall position
+                    if self.game_rounds_state.game.can_add_wall(*b) {
+                        draw_wall_placement_preview(&self.ui_handler, *b, turn);
+                    }
+
+                    if self.ui_handler.is_mouse_button_pressed()
+                        && self.game_rounds_state.game.can_add_wall(*b)
+                    {
+                        let wall_placed = self
+                            .game_rounds_state
+                            .game
+                            .process_move(&Move::PlaceWall(*b));
+                        if wall_placed {
+                            walls.push(*b);
+                        }
+                    }
+                }
+                MouseState::RowCol(pos) => {
+                    let player_options =
+                        self.game_rounds_state.game.get_player_options();
+                    highlight_player_options(
+                        &self.ui_handler,
+                        turn,
+                        &player_options,
+                    );
+
+                    if player_options.contains(pos)
+                        && !self
+                            .game_rounds_state
+                            .game
+                            .is_position_occupied_by_player(pos)
+                    {
+                        draw_move_preview(&self.ui_handler, pos);
+                    }
+
+                    if self.ui_handler.is_mouse_button_pressed() {
+                        self.game_rounds_state
+                            .game
+                            .process_move(&Move::PlayerAdvance(*pos));
+                    }
+                }
+                // anything else isn't drawable
+                _ => {}
+            }
+
+            self.ui_handler.next_frame().await;
+            if let GameState::GameFinished(player_turn) =
+                self.game_rounds_state.game.state
+            {
+                return player_turn;
+            }
+        }
     }
 }
 
@@ -92,83 +172,6 @@ where
             "Game launcher dropped, saving file: {}",
             self.sfm.save_file(&self.game_rounds_state)
         );
-    }
-}
-
-/// Runs the game loop for a single game
-async fn game_loop<T>(
-    grs: Rc<RefCell<GameRoundsState>>,
-    ui: &T,
-    scores: (usize, usize),
-) -> PlayerId
-where
-    T: UIHandler,
-{
-    let mut walls: Vec<Wall> = Vec::with_capacity(2 * NUM_WALLS);
-    loop {
-        ui.draw_game_base(grs.borrow().game.player_wall_counts(), scores);
-
-        // draw walls that have already been placed
-        for b in &walls {
-            draw_placed_wall(ui, *b);
-        }
-
-        // draw players
-        ui.draw_player(
-            &grs.borrow().game.p1,
-            grs.borrow().game.get_player_turn() == PlayerId::One,
-        );
-        ui.draw_player(
-            &grs.borrow().game.p2,
-            grs.borrow().game.get_player_turn() != PlayerId::One,
-        );
-
-        let res = get_mouse_pointer_state(ui.mouse_position());
-        let turn = grs.borrow().game.get_player_turn();
-        match &res {
-            // hovering above a wall position
-            MouseState::WallPosition(b) => {
-                // hovering above a wall position
-                if grs.borrow_mut().game.can_add_wall(*b) {
-                    draw_wall_placement_preview(ui, *b, turn);
-                }
-
-                if ui.is_mouse_button_pressed()
-                    && grs.borrow_mut().game.can_add_wall(*b)
-                {
-                    let wall_placed = grs
-                        .borrow_mut()
-                        .game
-                        .process_move(&Move::PlaceWall(*b));
-                    if wall_placed {
-                        walls.push(*b);
-                    }
-                }
-            }
-            MouseState::RowCol(pos) => {
-                let player_options = grs.borrow().game.get_player_options();
-                highlight_player_options(ui, turn, &player_options);
-
-                if player_options.contains(pos)
-                    && !grs.borrow().game.is_position_occupied_by_player(pos)
-                {
-                    draw_move_preview(ui, pos);
-                }
-
-                if ui.is_mouse_button_pressed() {
-                    grs.borrow_mut()
-                        .game
-                        .process_move(&Move::PlayerAdvance(*pos));
-                }
-            }
-            // anything else isn't drawable
-            _ => {}
-        }
-
-        ui.next_frame().await;
-        if let GameState::GameFinished(player_turn) = grs.borrow().game.state {
-            return player_turn;
-        }
     }
 }
 
@@ -324,23 +327,20 @@ mod tests {
         let mut gl =
             GameLauncher::new_from_file(mui, sfm, String::from(save_file));
         gl.setup();
-        assert_eq!(4, gl.game_rounds_state.borrow().game.p1.position.x);
-        assert_eq!(1, gl.game_rounds_state.borrow().game.p1.position.y);
+        assert_eq!(4, gl.game_rounds_state.game.p1.position.x);
+        assert_eq!(1, gl.game_rounds_state.game.p1.position.y);
 
-        assert_eq!(3, gl.game_rounds_state.borrow().game.p2.position.x);
-        assert_eq!(1, gl.game_rounds_state.borrow().game.p2.position.y);
+        assert_eq!(3, gl.game_rounds_state.game.p2.position.x);
+        assert_eq!(1, gl.game_rounds_state.game.p2.position.y);
 
-        assert_eq!(
-            PlayerId::Two,
-            gl.game_rounds_state.borrow().game.get_player_turn()
-        );
+        assert_eq!(PlayerId::Two, gl.game_rounds_state.game.get_player_turn());
 
         gl.run().await;
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn test_straight_move_no_walls() {
-        let gg = GameRoundsState::new();
+        let grs = GameRoundsState::new();
 
         let mut mui = MockUiHandler::new().await;
         let click_coordinates = RefCell::new(VecDeque::from([
@@ -360,15 +360,19 @@ mod tests {
             (TILE_COORD_4, TILE_COORD_0), // p2 - y = 0
         ]));
         mui.click_coordinates = click_coordinates;
-        assert_eq!(
-            PlayerId::Two,
-            game_loop(Rc::new(RefCell::new(gg)), &mui, (0, 0)).await
-        );
+        let mut gl = GameLauncher {
+            ui_handler: mui,
+            npc_client: None,
+            game_rounds_state: grs,
+            load_file: None,
+            sfm: SaveFileManager::new(),
+        };
+        assert_eq!(PlayerId::Two, gl.game_loop((0, 0)).await);
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn test_place_walls() {
-        let gg = GameRoundsState::new();
+        let grs = GameRoundsState::new();
 
         let mut mui = MockUiHandler::new().await;
         let click_coordinates = RefCell::new(VecDeque::from([
@@ -390,15 +394,20 @@ mod tests {
             (TILE_COORD_4, TILE_COORD_0),      // p2 - y = 0
         ]));
         mui.click_coordinates = click_coordinates;
-        assert_eq!(
-            PlayerId::Two,
-            game_loop(Rc::new(RefCell::new(gg)), &mui, (0, 0)).await
-        );
+
+        let mut gl = GameLauncher {
+            ui_handler: mui,
+            npc_client: None,
+            game_rounds_state: grs,
+            load_file: None,
+            sfm: SaveFileManager::new(),
+        };
+        assert_eq!(PlayerId::Two, gl.game_loop((0, 0)).await);
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
     async fn test_random_click() {
-        let gg = GameRoundsState::new();
+        let grs = GameRoundsState::new();
 
         let mut mui = MockUiHandler::new().await;
         let click_coordinates = RefCell::new(VecDeque::from([
@@ -421,10 +430,15 @@ mod tests {
             (TILE_COORD_4, TILE_COORD_0), // p2 - y = 0
         ]));
         mui.click_coordinates = click_coordinates;
-        assert_eq!(
-            PlayerId::Two,
-            game_loop(Rc::new(RefCell::new(gg)), &mui, (0, 0)).await
-        );
+
+        let mut gl = GameLauncher {
+            ui_handler: mui,
+            npc_client: None,
+            game_rounds_state: grs,
+            load_file: None,
+            sfm: SaveFileManager::new(),
+        };
+        assert_eq!(PlayerId::Two, gl.game_loop((0, 0)).await);
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]

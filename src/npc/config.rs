@@ -23,6 +23,7 @@ impl Config {
     }
 
     /// Returns the current model
+    #[must_use]
     pub fn model(&self) -> &dyn Model {
         self.model.as_ref()
     }

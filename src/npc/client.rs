@@ -13,10 +13,11 @@ impl Client {
     /// This will panic if there is a failure
     /// when performing the request
     pub async fn ask_model(&self) {
+        println!("Calling decision model");
         let req = self
             .reqwest_cl
             .post(self.config.endpoint())
-            .body(self.config.model().request_body(""))
+            .body(self.config.model().request_body("TODO"))
             .build()
             .expect("Failed to build request");
 

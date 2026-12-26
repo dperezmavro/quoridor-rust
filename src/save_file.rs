@@ -58,17 +58,14 @@ impl SaveFileManager {
     }
 
     /// Saves to disk
-    pub fn save_file(&self, grs: &Rc<RefCell<GameRoundsState>>) -> String {
+    pub fn save_file(&self, grs: &GameRoundsState) -> String {
         let sf: SaveFile = SaveFile {
-            p1_score: grs.borrow().p1_score,
-            p2_score: grs.borrow().p2_score,
-            total_rounds: grs.borrow().total_rounds,
-            current_player_id: grs.borrow().game.get_player_turn(),
-            players: [
-                grs.borrow().game.p1.clone(),
-                grs.borrow().game.p2.clone(),
-            ],
-            walls: grs.borrow().game.grid.walls(),
+            p1_score: grs.p1_score,
+            p2_score: grs.p2_score,
+            total_rounds: grs.total_rounds,
+            current_player_id: grs.game.get_player_turn(),
+            players: [grs.game.p1.clone(), grs.game.p2.clone()],
+            walls: grs.game.grid.walls(),
         };
 
         let json_str =
@@ -115,9 +112,7 @@ mod test {
             fs: MemoryFS::new().into(),
         };
 
-        let grs_cc = Rc::new(RefCell::new(grs));
-
-        let location = sfm.save_file(&grs_cc);
+        let location = sfm.save_file(&grs);
         assert_eq!(format!("/{SAVE_FILE_NAME}"), location.as_str());
     }
 
@@ -146,8 +141,7 @@ mod test {
             fs: MemoryFS::new().into(),
         };
 
-        let grs_cc = Rc::new(RefCell::new(grs));
-        let location = sfm.save_file(&grs_cc);
+        let location = sfm.save_file(&grs);
         let res = sfm.load_file(location);
 
         assert_eq!(sf, res);

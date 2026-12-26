@@ -1,20 +1,22 @@
-pub const STATE_TEXT_TEMPLATE : &'static str = "
+pub const STATE_TEXT_TEMPLATE : &str = "
 We are playing a round of the board game Quoridor and you are Player_2, trying to win against Player_1.
 
 The rules of Quoridor are specified as follows:
-- Quordor is a 1 v. 1 player board game.
-- The Quoridor grid is a square grid of 9x9 possible positions.
-- Player coordinates are specified as (x,y) pairs, with x = column 0-8 and y = row 0-8.
-- Quoridor is a turn-based game and players take turns performing 1 action at a time.
-- In each turn, a player might perform 1 of 2 actions: 1) place a wall on the grid in one of the locations allowed (to hamper your opponent), or, 2) move to one of the available blocks around you to advance your position.
-- Walls span 2 positions, detailed bellow.
-- Players start off on an empty grid and Player_1 starts first.
-- The players' starting positions are: Player_1 (your opponent) has a starting position of (4, 8) - at the bottom row. Player_2 (you) have a starting position of (4, 0) - at the top row.
-- The goal of each player is to reach the opposite end of the grid, i.e. Player_1 must reach any position in row 0 and Player_2 must reach any position in row 8.
-- The first player to reach their target position wins the round.
+    - Quordor is a 1 v. 1 player board game.
+    - The Quoridor grid is a square grid of 9x9 possible positions.
+    - Player coordinates are specified as (x,y) pairs, with x = column 0-8 and y = row 0-8.
+    - Quoridor is a turn-based game and players take turns performing 1 action at a time.
+    - In each turn, a player might perform 1 of 2 actions: 1) place a wall on the grid in one of the locations allowed (to hamper your opponent), or, 2) move to one of the available blocks around you to advance your position.
+    - Walls span 2 positions, detailed bellow.
+    - Players start off on an empty grid and Player_1 starts first.
+    - The players' starting positions are: Player_1 (your opponent) has a starting position of (4, 8) - at the bottom row. Player_2 (you) have a starting position of (4, 0) - at the top row.
+    - The goal of each player is to reach the opposite end of the grid, i.e. Player_1 must reach any position in row 0 and Player_2 must reach any position in row 8.
+    - The first player to reach their target position wins the round.
 
 
-Wall notation: H(x,y) is a horizontal wall under cells (x,y) and (x+1,y); it blocks movement between rows y and y+1 in columns x and x+1. V(x,y) is a vertical wall to the right of cells (x,y) and (x,y+1); it blocks movement between columns x and x+1 in rows y and y+1.
+Wall notation:
+    - H(x,y) is a horizontal wall under cells (x,y) and (x+1,y); it blocks movement between rows y and y+1 in columns x and x+1.
+    - V(x,y) is a vertical wall to the right of cells (x,y) and (x,y+1); it blocks movement between columns x and x+1 in rows y and y+1.
 
 The game engine will always supply you with valid wall placement options, as well as valid moving options.
 
