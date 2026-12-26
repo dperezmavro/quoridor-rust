@@ -122,7 +122,7 @@ where
                     .collect();
 
                 // check if player 2 has walls remaining
-                if self.game_rounds_state.game.player_wall_counts().1 < 10 {
+                if self.game_rounds_state.game.player_wall_counts().1 > 0 {
                     for orientation in
                         [Orientation::Horizontal, Orientation::Vertical]
                     {
