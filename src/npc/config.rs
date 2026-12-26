@@ -6,12 +6,19 @@ pub struct Config {
     model: Box<dyn Model>,
 }
 
-const DEFAULT_ENDPOINT: &str = "http://localhost:11434";
-const DEFAULT_MODEL: &str = "d3.1-nano:2b";
+const DEFAULT_ENDPOINT: &str = "http://localhost:11434/v1/systemone";
 
 impl Config {
-    fn model_name(&self) -> &str {
+    /// Returns the name of the model used in this config
+    pub fn model_name(&self) -> &str {
         self.model.model()
+    }
+
+    /// Returns a URL object by parsing the string
+    /// # Panics
+    /// This will panic if the URL parsing fails
+    pub fn endpoint(&self) -> reqwest::Url {
+        self.endpoint.parse().expect("invalid url")
     }
 }
 
@@ -35,7 +42,7 @@ struct D3_1Nano2b {
 impl D3_1Nano2b {
     fn new() -> Self {
         Self {
-            model: String::from(DEFAULT_MODEL),
+            model: String::from("d3.1-nano:2b"),
         }
     }
 }
