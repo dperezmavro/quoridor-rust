@@ -54,6 +54,28 @@ where
         }
     }
 
+    fn draw_game_board(&self, turn: PlayerId, walls: &Vec<Wall>) {
+        self.ui_handler.draw_game_base(
+            self.game_rounds_state.game.player_wall_counts(),
+            self.game_rounds_state.scores(),
+        );
+
+        // draw players
+        self.ui_handler.draw_player(
+            &self.game_rounds_state.game.p1,
+            turn == PlayerId::One,
+        );
+        self.ui_handler.draw_player(
+            &self.game_rounds_state.game.p2,
+            turn != PlayerId::One,
+        );
+
+        // draw walls that have already been placed
+        for b in walls {
+            draw_placed_wall(&self.ui_handler, *b);
+        }
+    }
+
     /// Entry point for game starting
     pub async fn run(&mut self) {
         println!("[*] Game start!");
@@ -67,27 +89,9 @@ where
         let mut walls: Vec<Wall> = Vec::with_capacity(2 * NUM_WALLS);
         let mut history: Vec<Move> = Vec::with_capacity(50);
         loop {
-            self.ui_handler.draw_game_base(
-                self.game_rounds_state.game.player_wall_counts(),
-                self.game_rounds_state.scores(),
-            );
-
-            // draw walls that have already been placed
-            for b in &walls {
-                draw_placed_wall(&self.ui_handler, *b);
-            }
-
             let turn = self.game_rounds_state.game.get_player_turn();
 
-            // draw players
-            self.ui_handler.draw_player(
-                &self.game_rounds_state.game.p1,
-                turn == PlayerId::One,
-            );
-            self.ui_handler.draw_player(
-                &self.game_rounds_state.game.p2,
-                turn != PlayerId::One,
-            );
+            self.draw_game_board(turn, &walls);
 
             if let Some(client) = &self.npc_client
                 && turn == PlayerId::Two
@@ -141,7 +145,8 @@ where
 
                 // This is to stop the UI glitching
                 while !move_handle.is_finished() {
-                    // self.ui_handler.next_frame().await;
+                    self.draw_game_board(PlayerId::Two, &walls);
+                    self.ui_handler.next_frame().await;
                 }
 
                 let response = move_handle.await.expect("Failed to get move");
