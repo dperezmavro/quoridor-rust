@@ -1,5 +1,5 @@
 use crate::npc::model::Model;
-use crate::npc::models::bonsai2::Bonsai2;
+use crate::npc::models::{bonsai2, d3};
 use reqwest::Url;
 
 /// `Config` contains information for connecting to an LLM
@@ -14,6 +14,23 @@ impl Config {
         self.model.name()
     }
 
+    /// Create a new instance with the specified model
+    pub fn new(model: &str) -> Self {
+        let m: Box<dyn Model> = match model {
+            d3::MODEL => Box::new(d3::D3::default()) as Box<dyn Model>,
+            bonsai2::MODEL => {
+                Box::new(bonsai2::Bonsai2::default()) as Box<dyn Model>
+            }
+            _ => Box::new(d3::D3::default()) as Box<dyn Model>,
+        };
+
+        let endpoint_url = &m.endpoint();
+        Self {
+            model: m,
+            endpoint_url: endpoint_url.clone(),
+        }
+    }
+
     /// Returns a URL object by parsing the string
     /// # Panics
     /// This will panic if the URL parsing fails
@@ -25,16 +42,5 @@ impl Config {
     #[must_use]
     pub fn model(&self) -> &dyn Model {
         self.model.as_ref()
-    }
-}
-
-impl Default for Config {
-    fn default() -> Self {
-        let m = Box::new(Bonsai2::default()) as Box<dyn Model>;
-        let endpoint_url = &m.endpoint();
-        Self {
-            model: m,
-            endpoint_url: endpoint_url.clone(),
-        }
     }
 }

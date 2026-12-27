@@ -41,8 +41,8 @@ where
         }
     }
 
-    pub fn enable_npc(&mut self, _model: String) {
-        self.npc_client = Some(Client::default());
+    pub fn enable_npc(&mut self, model: String) {
+        self.npc_client = Some(Client::new(model.as_str()));
     }
 
     /// Function to set-up running the game loop

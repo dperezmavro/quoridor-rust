@@ -57,6 +57,19 @@ impl Client {
         })
     }
 
+    /// Create a new instance with the specified model
+    pub fn new(model: &str) -> Self {
+        Self {
+            config: Config::new(model),
+            reqwest_cl: reqwest::Client::new(),
+            runtime: Builder::new_multi_thread()
+                .worker_threads(1)
+                .enable_all()
+                .build()
+                .expect("Failed to build tokio runtime"),
+        }
+    }
+
     /// Turns the model's raw response into a move.
     #[must_use]
     pub fn parse_move(&self, response: &str) -> Move {
@@ -71,19 +84,5 @@ impl Client {
     /// Return the model name
     pub fn name(&self) -> &str {
         self.config.model().name()
-    }
-}
-
-impl Default for Client {
-    fn default() -> Self {
-        Self {
-            config: Config::default(),
-            reqwest_cl: reqwest::Client::new(),
-            runtime: Builder::new_multi_thread()
-                .worker_threads(1)
-                .enable_all()
-                .build()
-                .expect("Failed to build tokio runtime"),
-        }
     }
 }
