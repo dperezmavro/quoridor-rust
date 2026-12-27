@@ -140,6 +140,7 @@ pub fn draw_game_stats<T>(
     font: Option<&Font>,
     wall_counts: (usize, usize),
     score: (usize, usize),
+    ai_thinking: bool,
 ) where
     T: UIHandler,
 {
@@ -202,7 +203,15 @@ impl UIHandler for Ui {
         // draws borders, grid, padding and
         draw_game_grid_base(&self.grid_lines);
 
-        draw_game_stats(self, Some(&self.font), remaining_walls, scores);
+        draw_game_stats(self, Some(&self.font), remaining_walls, scores, false);
+    }
+
+    /// Updates the text to indicate if the NPC is thinking
+    fn update_npc_state(&mut self, thinking: bool) {
+        // TODO (dio): fix this
+        if thinking {
+        } else {
+        }
     }
 
     fn mouse_position(&self) -> (f32, f32) {

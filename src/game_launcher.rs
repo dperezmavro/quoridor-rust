@@ -57,20 +57,19 @@ where
     /// Entry point for game starting
     pub async fn run(&mut self) {
         println!("[*] Game start!");
-        let scores = self.game_rounds_state.scores();
-        let winner_id = self.game_loop(scores).await;
+        let winner_id = self.game_loop().await;
         self.game_rounds_state.record_win(winner_id);
         self.game_rounds_state.new_game();
     }
 
     /// Runs the game loop for a single game
-    pub async fn game_loop(&mut self, scores: (usize, usize)) -> PlayerId {
+    pub async fn game_loop(&mut self) -> PlayerId {
         let mut walls: Vec<Wall> = Vec::with_capacity(2 * NUM_WALLS);
         let mut history: Vec<Move> = Vec::with_capacity(50);
         loop {
             self.ui_handler.draw_game_base(
                 self.game_rounds_state.game.player_wall_counts(),
-                scores,
+                self.game_rounds_state.scores(),
             );
 
             // draw walls that have already been placed
@@ -264,6 +263,8 @@ mod tests {
         ) {
         }
 
+        fn update_npc_state(&mut self, _thinking: bool) {}
+
         fn mouse_position(&self) -> (f32, f32) {
             println!("popping location");
             let r = self
@@ -312,7 +313,7 @@ mod tests {
             _font_size: u16,
             _font_scale: f32,
             _rotation: f32,
-        ) -> math::Vec2 {
+        ) -> Vec2 {
             Vec2 { x: 0.0, y: 0.0 }
         }
     }
@@ -424,7 +425,7 @@ mod tests {
             load_file: None,
             save_file_manager: SaveFileManager::new(),
         };
-        assert_eq!(PlayerId::Two, gl.game_loop((0, 0)).await);
+        assert_eq!(PlayerId::Two, gl.game_loop().await);
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -459,7 +460,7 @@ mod tests {
             load_file: None,
             save_file_manager: SaveFileManager::new(),
         };
-        assert_eq!(PlayerId::Two, gl.game_loop((0, 0)).await);
+        assert_eq!(PlayerId::Two, gl.game_loop().await);
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
@@ -495,7 +496,7 @@ mod tests {
             load_file: None,
             save_file_manager: SaveFileManager::new(),
         };
-        assert_eq!(PlayerId::Two, gl.game_loop((0, 0)).await);
+        assert_eq!(PlayerId::Two, gl.game_loop().await);
     }
 
     #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
