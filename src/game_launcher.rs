@@ -13,9 +13,8 @@ use crate::npc::client::Client;
 use crate::save_file::SaveFileManager;
 use crate::ui::ui_handler::UIHandler;
 use crate::ui::utils::{
-    MouseState, draw_move_preview, draw_placed_wall,
-    draw_wall_placement_preview, get_mouse_pointer_state,
-    highlight_player_options,
+    MouseState, draw_move_preview, draw_placed_wall, draw_wall,
+    get_mouse_pointer_state, highlight_player_options, player_colour,
 };
 pub struct GameLauncher<T>
 where
@@ -174,25 +173,19 @@ where
                     get_mouse_pointer_state(self.ui_handler.mouse_position());
                 match &res {
                     // hovering above a wall position
-                    MouseState::WallPosition(b) => {
+                    MouseState::WallPosition(w) => {
                         // hovering above a wall position
-                        if self.game_rounds_state.game.can_add_wall(b) {
-                            draw_wall_placement_preview(
-                                &self.ui_handler,
-                                *b,
-                                turn,
-                            );
+                        if self.game_rounds_state.game.can_add_wall(w) {
+                            self.draw_wall_placement_preview(*w, turn);
                         }
 
                         if self.ui_handler.is_mouse_button_pressed()
-                            && self.game_rounds_state.game.can_add_wall(b)
+                            && self.game_rounds_state.game.can_add_wall(w)
                         {
-                            let m = &Move::PlaceWall(*b);
-                            history.push(Move::PlaceWall(*b));
-                            let wall_placed =
-                                self.game_rounds_state.game.process_move(m);
-                            if wall_placed {
-                                walls.push(*b);
+                            let m = &Move::PlaceWall(*w);
+                            history.push(Move::PlaceWall(*w));
+                            if self.game_rounds_state.game.process_move(m) {
+                                walls.push(*w);
                             }
                         }
                     }
@@ -233,6 +226,10 @@ where
                 return player_turn;
             }
         }
+    }
+    /// Draws a preview of where a wall could go
+    pub fn draw_wall_placement_preview(&self, wall: Wall, player_id: PlayerId) {
+        draw_wall(&self.ui_handler, wall, player_colour(player_id));
     }
 }
 

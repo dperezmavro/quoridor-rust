@@ -342,14 +342,6 @@ where
     draw_wall(uih, wall, LIGHT_GREEN);
 }
 
-/// Draws a preview of where a wall could go
-pub fn draw_wall_placement_preview<T>(uih: &T, wall: Wall, player_id: PlayerId)
-where
-    T: UIHandler,
-{
-    draw_wall(uih, wall, player_colour(player_id));
-}
-
 /// Tests whether the mouse is inside the game grid
 fn is_mouse_inside_board(mp: (f32, f32)) -> bool {
     mp.0 >= GAME_GRID_BOX_START
