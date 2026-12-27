@@ -43,7 +43,7 @@ impl UIHandler for Ui {
         &self,
         remaining_walls: (usize, usize),
         scores: (usize, usize),
-        ai_thinking: bool,
+        ai_thinking: String,
     ) {
         clear_background(GRAY);
 
@@ -154,7 +154,7 @@ fn draw_game_stats<T>(
     font: Option<&Font>,
     wall_counts: (usize, usize),
     score: (usize, usize),
-    ai_thinking: bool,
+    ai_thinking: String,
 ) where
     T: UIHandler,
 {
@@ -162,7 +162,7 @@ fn draw_game_stats<T>(
         GAME_STATS_BOX_START,
         PADDING,
         GAME_STATS_BOX_WIDTH,
-        utils::GAME_GRID_LEN,
+        GAME_GRID_LEN,
         WHITE,
     );
 
@@ -190,8 +190,8 @@ fn draw_game_stats<T>(
         &vec!["Score", format!("{} - {}", score.0, score.1).as_str()],
     );
 
-    if ai_thinking {
-        tp.draw_text(uih, font, TextHeading::H3, &vec!["d3..."]);
+    if !ai_thinking.is_empty() {
+        tp.draw_text(uih, font, TextHeading::H3, &vec![ai_thinking.as_str()]);
     }
 }
 

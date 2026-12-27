@@ -58,7 +58,7 @@ where
         &self,
         turn: PlayerId,
         walls: &Vec<Wall>,
-        ai_thinking: bool,
+        ai_thinking: String,
     ) {
         self.ui_handler.draw_game_base(
             self.game_rounds_state.game.player_wall_counts(),
@@ -97,7 +97,7 @@ where
         loop {
             let turn = self.game_rounds_state.game.get_player_turn();
 
-            self.draw_game_board(turn, &walls, false);
+            self.draw_game_board(turn, &walls, "".to_string());
 
             if let Some(client) = &self.npc_client
                 && turn == PlayerId::Two
@@ -150,8 +150,17 @@ where
                 );
 
                 // This is to stop the UI glitching
+                let mut counter = 0;
                 while !move_handle.is_finished() {
-                    self.draw_game_board(PlayerId::Two, &walls, true);
+                    let mut status_str: String = String::from("D3 thinking");
+
+                    if counter % 11 == 0 {
+                        status_str += ".";
+                        counter %= 3;
+                    }
+                    counter += 1;
+
+                    self.draw_game_board(PlayerId::Two, &walls, status_str);
                     self.ui_handler.next_frame().await;
                 }
 
@@ -271,7 +280,7 @@ mod tests {
             &self,
             _remaining_walls: (usize, usize),
             _scores: (usize, usize),
-            _ai_thinking: bool,
+            _ai_thinking: String,
         ) {
         }
 

@@ -11,7 +11,7 @@ pub trait UIHandler {
         &self,
         remaining_walls: (usize, usize),
         scores: (usize, usize),
-        ai_thinking: bool,
+        ai_thinking: String,
     );
 
     /// Updates the text to indicate if the NPC is thinking

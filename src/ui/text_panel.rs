@@ -120,7 +120,7 @@ mod tests {
             &self,
             _remaining_walls: (usize, usize),
             _scores: (usize, usize),
-            _ai_thinking: bool,
+            _ai_thinking: String,
         ) {
         }
 
