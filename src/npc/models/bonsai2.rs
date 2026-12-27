@@ -7,7 +7,14 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 /// Model variant for Bonsai2
-pub const MODEL: &str = "bonsai-2:9b";
+pub const MODEL_DEFAULT: &str = MODEL_9B;
+
+/// 9B model variant
+pub const MODEL_9B: &str = "bonsai-2:9b";
+
+/// 27B model variant
+pub const MODEL_27B: &str = "bonsai-2:27b";
+
 const ENDPOINT: &str = "http://localhost:11434/api/chat";
 
 /// Instance of bonsai2
@@ -17,11 +24,12 @@ pub struct Bonsai2 {
     endpoint_url: Url,
 }
 
-impl Default for Bonsai2 {
-    fn default() -> Self {
+impl Bonsai2 {
+    /// Customise model
+    pub fn new(model: String) -> Self {
         Self {
-            model: String::from(MODEL),
-            endpoint_url: Url::parse(ENDPOINT).expect("invalid endpoint URL"),
+            model,
+            endpoint_url: Url::parse(ENDPOINT).expect("URL parse error"),
         }
     }
 }

@@ -21,9 +21,11 @@ pub struct QuoridorCli {
         long,
         default_value = crate::npc::models::DEFAULT_MODEL,
         requires = "play_against_computer",
-        value_parser=[
-            d3::MODEL,
-            bonsai2::MODEL,
+        value_parser = [
+            d3::MODEL_4B,
+            d3::MODEL_2B,
+            bonsai2::MODEL_27B,
+            bonsai2::MODEL_9B,
         ]
     )]
     pub model: String,

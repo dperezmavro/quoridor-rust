@@ -28,7 +28,21 @@ Left-click a groove between tiles to place a wall for the current player. Left-c
 This is a game against d3:4b.
 
 # AI NPC
-You can optionally play this game locally against an AI bot! the default model currently is [d3:4b](https://ollama.com/library/d3) as it is a good balance between resource utilisation and speed.
+You can optionally play this game locally against an AI bot! The default model currently is [d3:4b](https://ollama.com/library/d3) as it is a good balance between resource utilisation and speed.
+
+## Supported models
+- d3:4b
+- bonsai-2:9b
+
+Pull them with
+```
+ollama pull bonsai-2:9b
+ollama pull d3:4b
+```
+
+Bonsai is better at this game than d3.
+
+##
 
 Follow the following commands to run this with Ollama:
 ```

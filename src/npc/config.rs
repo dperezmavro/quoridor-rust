@@ -17,11 +17,15 @@ impl Config {
     /// Create a new instance with the specified model
     pub fn new(model: &str) -> Self {
         let m: Box<dyn Model> = match model {
-            d3::MODEL => Box::new(d3::D3::default()) as Box<dyn Model>,
-            bonsai2::MODEL => {
-                Box::new(bonsai2::Bonsai2::default()) as Box<dyn Model>
+            d3::MODEL_4B => {
+                Box::new(d3::D3::new(model.to_string())) as Box<dyn Model>
             }
-            _ => Box::new(d3::D3::default()) as Box<dyn Model>,
+            bonsai2::MODEL_9B | bonsai2::MODEL_27B => {
+                Box::new(bonsai2::Bonsai2::new(model.to_string()))
+                    as Box<dyn Model>
+            }
+            _ => Box::new(d3::D3::new(d3::MODEL_DEFAULT.to_string()))
+                as Box<dyn Model>,
         };
 
         let endpoint_url = &m.endpoint();

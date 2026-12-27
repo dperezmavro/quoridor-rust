@@ -6,8 +6,15 @@ use reqwest::Url;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
-/// Model variant for d3
-pub const MODEL: &str = "d3:4b";
+/// Default model variant for d3
+pub const MODEL_DEFAULT: &str = MODEL_4B;
+
+/// 4B model variant
+pub const MODEL_4B: &str = "d3:4b";
+
+/// 2B model variant
+pub const MODEL_2B: &str = "d3:2b";
+
 const ENDPOINT: &str = "http://localhost:11434/v1/systemone";
 
 /// Instance of d3
@@ -17,10 +24,11 @@ pub struct D3 {
     endpoint: Url,
 }
 
-impl Default for D3 {
-    fn default() -> Self {
+impl D3 {
+    /// Construct a new instance of d3 with the specified model
+    pub fn new(model: String) -> Self {
         Self {
-            model: String::from(MODEL),
+            model,
             endpoint: ENDPOINT.parse().expect("invalid endpoint"),
         }
     }
