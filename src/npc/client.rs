@@ -64,7 +64,8 @@ impl Client {
         self.config.endpoint()
     }
 
-    pub fn model(&self) -> &str {
+    /// Return the model name
+    pub fn name(&self) -> &str {
         self.config.model().name()
     }
 }

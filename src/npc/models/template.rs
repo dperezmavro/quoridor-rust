@@ -3,7 +3,7 @@ use crate::core::position::Position;
 use handlebars::Handlebars;
 use std::collections::BTreeMap;
 
-pub const STATE_TEXT_TEMPLATE : &str = "
+const STATE_TEXT_TEMPLATE : &str = "
 We are playing a round of the board game Quoridor and you are Player_2, trying to win against Player_1.
 
 The rules of Quoridor are specified as follows:
