@@ -150,15 +150,8 @@ where
                 );
 
                 // This is to stop the UI glitching
-                let mut counter = 0;
                 while !move_handle.is_finished() {
-                    let mut status_str: String = String::from("D3 thinking");
-
-                    if counter % 11 == 0 {
-                        status_str += ".";
-                        counter %= 3;
-                    }
-                    counter += 1;
+                    let status_str: String = String::from("D3 thinking");
 
                     self.draw_game_board(PlayerId::Two, &walls, status_str);
                     self.ui_handler.next_frame().await;
