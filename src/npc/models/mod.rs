@@ -2,7 +2,11 @@
 //!
 //! `models` contains various model-specific clients
 
-/// Client for d3.1-nano:2b
-/// <https://ollama.com/library/d3.1-nano>
+/// Client for bonsai2
+/// <https://ollama.com/library/bonsai2
+pub mod bonsai2;
+
+/// Client for d3
+/// <https://ollama.com/library/d3>
 pub mod d3;
 mod template;

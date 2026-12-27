@@ -3,17 +3,17 @@ use crate::core::position::Position;
 use crate::npc::model::Model;
 use crate::npc::models::template;
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
+use serde_json::{Value, json};
 
-const DEFAULT_MODEL: &str = "d3:4b";
+const DEFAULT_MODEL: &str = "bonsai-2:9b";
 
-/// Instance of d3
-/// <https://ollama.com/library/d3>
-pub struct D3 {
+/// Instance of bonsai2
+/// <https://ollama.com/library/bonsai-2>
+pub struct Bonsai2 {
     model: String,
 }
 
-impl Default for D3 {
+impl Default for Bonsai2 {
     fn default() -> Self {
         Self {
             model: String::from(DEFAULT_MODEL),
@@ -21,8 +21,8 @@ impl Default for D3 {
     }
 }
 
-impl Model for D3 {
-    fn model(&self) -> &str {
+impl Model for Bonsai2 {
+    fn name(&self) -> &str {
         &self.model
     }
 
@@ -36,107 +36,132 @@ impl Model for D3 {
         let rendered_state =
             template::template(move_options, p1_pos, p2_pos, move_history);
 
-        let mut moves: HashMap<String, String> = HashMap::new();
-
+        let mut labels: Vec<String> = Vec::with_capacity(move_options.len());
+        let mut options_text = String::new();
         for p in move_options {
             let (mv, description) = p.label();
-            moves.insert(mv, description);
+            options_text.push_str(&format!("- {mv}: {description}\n"));
+            labels.push(mv);
         }
 
-        let query = D3_1Nano2BQuery {
-            model: String::from(self.model.as_str()),
-            state: rendered_state,
-            questions: D3_1Nano2BQueryQuestions {
-                best_action: D3_1Nano2BQueryBestAction {
-                    query_type: D3_1Nano2BQueryType::Choice,
-                    instructions: String::from(
-                        "Which action gives Player_2 the best chance of winning the game?",
-                    ),
-                    criteria: moves,
+        let query = Bonsai2Query {
+            model: self.model.clone(),
+            messages: vec![
+                Bonsai2Message {
+                    role: Bonsai2Role::System,
+                    content: rendered_state,
                 },
-            },
+                Bonsai2Message {
+                    role: Bonsai2Role::User,
+                    content: format!(
+                        "Available actions:\n{options_text}\n\
+                         Which action gives Player_2 the best chance of winning the game? \
+                         Reply with the action label in `best_action`."
+                    ),
+                },
+            ],
+            format: best_action_schema(&labels),
+            stream: false,
+            think: false,
+            options: Bonsai2Options::default(),
         };
         serde_json::to_string(&query).expect("unable to serialise query")
     }
 
     fn parse_response(&self, r: &str) -> Move {
-        let response: D3_1Nano2BResult =
+        let response: Bonsai2Response =
             serde_json::from_str(r).expect("unable to deserialize response");
 
-        println!("[*] Model response: {:?}", response.answers.best_action);
+        // With `format` set, `message.content` is itself a JSON document.
+        let answer: Bonsai2Answer =
+            serde_json::from_str(&response.message.content)
+                .expect("model content is not valid JSON for the schema");
 
-        Move::from(response.answers.best_action.choice)
+        println!("[*] Model response: {answer:?}");
+
+        Move::from(answer.best_action)
     }
 }
 
+/// JSON schema for the structured answer: one field whose value must be
+/// one of the legal move labels.
+fn best_action_schema(labels: &[String]) -> Value {
+    json!({
+        "type": "object",
+        "properties": {
+            "best_action": {
+                "type": "string",
+                "enum": labels,
+            }
+        },
+        "required": ["best_action"],
+    })
+}
+
 #[derive(Serialize)]
-struct D3_1Nano2BQuery {
+struct Bonsai2Query {
+    /// Model name
     model: String,
-    state: String,
-    questions: D3_1Nano2BQueryQuestions,
+
+    /// Conversation messages
+    messages: Vec<Bonsai2Message>,
+
+    /// JSON schema the reply must match (structured outputs).
+    format: Value,
+
+    /// Stream toggle
+    stream: bool,
+
+    /// Thinking toggle
+    think: bool,
+
+    /// Options controlling model behaviour
+    options: Bonsai2Options,
 }
 
-#[derive(Serialize)]
-struct D3_1Nano2BQueryQuestions {
-    best_action: D3_1Nano2BQueryBestAction,
-}
-
-#[derive(Serialize)]
-struct D3_1Nano2BQueryBestAction {
-    #[serde(rename = "type")]
-    query_type: D3_1Nano2BQueryType,
-    instructions: String,
-    criteria: HashMap<String, String>,
-}
-
-/// Decision model format as described in
-/// <https://docs.langchain.com/oss/python/langchain/decision-models>
 #[derive(Serialize, Deserialize, Debug)]
-enum D3_1Nano2BQueryType {
-    /// Selects one label from a fixed, unordered set.
-    /// The answer includes the selected label, a probability for each option,
-    /// and a confidence value. Use it for routing or intent classification.
-    #[serde(rename = "choice")]
-    Choice,
-
-    /// Binary judgment. Returns the probability that the answer is yes.
-    /// A value near 0.5 means uncertainty, not a middle severity.
-    #[serde(rename = "noul")]
-    Noul,
-
-    /// Rates state along ordered levels. The returned score is a
-    /// probability-weighted average of level indices and can fall between levels.
-    #[serde(rename = "score")]
-    Score,
-
-    /// Locates what the instructions describe in an image in the state.
-    /// The answer gives box edges as fractions of image height and width.
-    #[serde(rename = "box")]
-    Box,
+struct Bonsai2Message {
+    role: Bonsai2Role,
+    content: String,
 }
 
+#[derive(Serialize, Deserialize, Debug)]
+#[serde(rename_all = "lowercase")]
+enum Bonsai2Role {
+    System,
+    User,
+    Assistant,
+}
+
+/// Sampling options. The model's own defaults are temperature 1,
+/// top_k 20, top_p 0.95
+#[derive(Serialize)]
+struct Bonsai2Options {
+    temperature: f32,
+    top_k: u32,
+    top_p: f32,
+}
+
+impl Default for Bonsai2Options {
+    fn default() -> Self {
+        Self {
+            temperature: 0.2,
+            top_k: 20,
+            top_p: 0.95,
+        }
+    }
+}
+
+/// Body of a non-streamed `/api/chat` response (fields not needed are ignored).
 #[derive(Deserialize, Debug)]
-struct D3_1Nano2BResult {
+struct Bonsai2Response {
     #[expect(dead_code)]
     model: String,
-
-    answers: D3_1Nano2BResultAnswers,
+    message: Bonsai2Message,
 }
 
+/// The JSON object the model writes into `message.content`.
 #[derive(Deserialize, Debug)]
-struct D3_1Nano2BResultAnswers {
-    best_action: D3_1Nano2BBestAction,
-}
-
-#[derive(Deserialize, Debug)]
-struct D3_1Nano2BBestAction {
-    #[expect(dead_code)]
-    #[serde(rename = "type")]
-    query_type: D3_1Nano2BQueryType,
-
-    /// This holds the generated model response
-    choice: String,
-
-    #[expect(dead_code)]
-    probabilities: HashMap<String, f32>,
+struct Bonsai2Answer {
+    best_action: String,
 }
