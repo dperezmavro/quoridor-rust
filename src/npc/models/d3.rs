@@ -43,12 +43,12 @@ impl Model for D3 {
             moves.insert(mv, description);
         }
 
-        let query = D3_1Nano2BQuery {
+        let query = D3Query {
             model: String::from(self.model.as_str()),
             state: rendered_state,
-            questions: D3_1Nano2BQueryQuestions {
-                best_action: D3_1Nano2BQueryBestAction {
-                    query_type: D3_1Nano2BQueryType::Choice,
+            questions: D3QueryQuestions {
+                best_action: D3QueryBestAction {
+                    query_type: D3QueryType::Choice,
                     instructions: String::from(
                         "Which action gives Player_2 the best chance of winning the game?",
                     ),
@@ -60,7 +60,7 @@ impl Model for D3 {
     }
 
     fn parse_response(&self, r: &str) -> Move {
-        let response: D3_1Nano2BResult =
+        let response: D3Result =
             serde_json::from_str(r).expect("unable to deserialize response");
 
         println!("[*] Model response: {:?}", response.answers.best_action);
@@ -70,21 +70,21 @@ impl Model for D3 {
 }
 
 #[derive(Serialize)]
-struct D3_1Nano2BQuery {
+struct D3Query {
     model: String,
     state: String,
-    questions: D3_1Nano2BQueryQuestions,
+    questions: D3QueryQuestions,
 }
 
 #[derive(Serialize)]
-struct D3_1Nano2BQueryQuestions {
-    best_action: D3_1Nano2BQueryBestAction,
+struct D3QueryQuestions {
+    best_action: D3QueryBestAction,
 }
 
 #[derive(Serialize)]
-struct D3_1Nano2BQueryBestAction {
+struct D3QueryBestAction {
     #[serde(rename = "type")]
-    query_type: D3_1Nano2BQueryType,
+    query_type: D3QueryType,
     instructions: String,
     criteria: HashMap<String, String>,
 }
@@ -92,7 +92,7 @@ struct D3_1Nano2BQueryBestAction {
 /// Decision model format as described in
 /// <https://docs.langchain.com/oss/python/langchain/decision-models>
 #[derive(Serialize, Deserialize, Debug)]
-enum D3_1Nano2BQueryType {
+enum D3QueryType {
     /// Selects one label from a fixed, unordered set.
     /// The answer includes the selected label, a probability for each option,
     /// and a confidence value. Use it for routing or intent classification.
@@ -116,23 +116,23 @@ enum D3_1Nano2BQueryType {
 }
 
 #[derive(Deserialize, Debug)]
-struct D3_1Nano2BResult {
+struct D3Result {
     #[expect(dead_code)]
     model: String,
 
-    answers: D3_1Nano2BResultAnswers,
+    answers: D3ResultAnswers,
 }
 
 #[derive(Deserialize, Debug)]
-struct D3_1Nano2BResultAnswers {
-    best_action: D3_1Nano2BBestAction,
+struct D3ResultAnswers {
+    best_action: D3BestAction,
 }
 
 #[derive(Deserialize, Debug)]
-struct D3_1Nano2BBestAction {
+struct D3BestAction {
     #[expect(dead_code)]
     #[serde(rename = "type")]
-    query_type: D3_1Nano2BQueryType,
+    query_type: D3QueryType,
 
     /// This holds the generated model response
     choice: String,
