@@ -34,23 +34,40 @@ impl Client {
         );
         let url = self.config.endpoint();
         let http = self.reqwest_cl.clone();
-
+        let model_name = String::from(self.config.model_name());
         self.runtime.spawn(async move {
-            println!("[*] Calling decision model with {body}");
+            println!("[*] Calling model {}", model_name);
             let response = http
                 .post(url)
                 .header("Content-Type", "application/json")
-                .body(body)
+                .body(body.clone())
                 .send()
                 .await
                 .expect("failed to execute request");
 
             if !response.status().is_success() {
-                panic!("request failed with {}", response.status());
+                panic!(
+                    "request failed with {} for message: {}",
+                    response.status(),
+                    body
+                );
             }
 
             response.text().await.expect("unable to read response")
         })
+    }
+
+    /// Create a new instance with the specified model
+    pub fn new(model: &str) -> Self {
+        Self {
+            config: Config::new(model),
+            reqwest_cl: reqwest::Client::new(),
+            runtime: Builder::new_multi_thread()
+                .worker_threads(1)
+                .enable_all()
+                .build()
+                .expect("Failed to build tokio runtime"),
+        }
     }
 
     /// Turns the model's raw response into a move.
@@ -67,19 +84,5 @@ impl Client {
     /// Return the model name
     pub fn name(&self) -> &str {
         self.config.model().name()
-    }
-}
-
-impl Default for Client {
-    fn default() -> Self {
-        Self {
-            config: Config::default(),
-            reqwest_cl: reqwest::Client::new(),
-            runtime: Builder::new_multi_thread()
-                .worker_threads(1)
-                .enable_all()
-                .build()
-                .expect("Failed to build tokio runtime"),
-        }
     }
 }

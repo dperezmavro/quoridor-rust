@@ -25,7 +25,7 @@ async fn main() {
     }
 
     if q_cli.play_against_computer {
-        game_launcher.enable_npc()
+        game_launcher.enable_npc(q_cli.model)
     }
 
     loop {
