@@ -8,7 +8,6 @@ use crate::core::placement::Placement;
 use crate::core::player_id::PlayerId;
 use crate::core::position::Position;
 use crate::core::wall::Wall;
-use crate::ui::text_panel::{TextHeading, TextPanel};
 use crate::ui::ui_handler::UIHandler;
 
 /// Width of grid line - this is re-used by the walls

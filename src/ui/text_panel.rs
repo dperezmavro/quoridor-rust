@@ -124,8 +124,6 @@ mod tests {
         ) {
         }
 
-        fn update_npc_state(&mut self, _thinking: bool) {}
-
         fn mouse_position(&self) -> (f32, f32) {
             (0.0, 0.0)
         }

@@ -59,14 +59,6 @@ impl UIHandler for Ui {
         );
     }
 
-    /// Updates the text to indicate if the NPC is thinking
-    fn update_npc_state(&mut self, thinking: bool) {
-        // TODO (dio): fix this
-        if thinking {
-        } else {
-        }
-    }
-
     fn mouse_position(&self) -> (f32, f32) {
         mouse_position()
     }

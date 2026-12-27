@@ -14,9 +14,6 @@ pub trait UIHandler {
         ai_thinking: String,
     );
 
-    /// Updates the text to indicate if the NPC is thinking
-    fn update_npc_state(&mut self, thinking: bool);
-
     /// Returns the mouse's x,y coordinates
     fn mouse_position(&self) -> (f32, f32);
 
