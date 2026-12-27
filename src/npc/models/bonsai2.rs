@@ -6,7 +6,8 @@ use reqwest::Url;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-const MODEL: &str = "bonsai-2:9b";
+/// Model variant for Bonsai2
+pub const MODEL: &str = "bonsai-2:9b";
 const ENDPOINT: &str = "http://localhost:11434/api/chat";
 
 /// Instance of bonsai2

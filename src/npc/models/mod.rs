@@ -10,3 +10,6 @@ pub mod bonsai2;
 /// <https://ollama.com/library/d3>
 pub mod d3;
 mod template;
+
+/// Default model to use if unspecified
+pub const DEFAULT_MODEL: &str = d3::MODEL;

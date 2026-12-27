@@ -34,9 +34,9 @@ impl Client {
         );
         let url = self.config.endpoint();
         let http = self.reqwest_cl.clone();
-
+        let model_name = String::from(self.config.model_name());
         self.runtime.spawn(async move {
-            println!("[*] Calling model");
+            println!("[*] Calling model {}", model_name);
             let response = http
                 .post(url)
                 .header("Content-Type", "application/json")

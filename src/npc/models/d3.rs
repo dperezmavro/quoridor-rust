@@ -6,7 +6,8 @@ use reqwest::Url;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
-const MODEL: &str = "d3:4b";
+/// Model variant for d3
+pub const MODEL: &str = "d3:4b";
 const ENDPOINT: &str = "http://localhost:11434/v1/systemone";
 
 /// Instance of d3

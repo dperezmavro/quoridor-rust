@@ -41,7 +41,7 @@ where
         }
     }
 
-    pub fn enable_npc(&mut self) {
+    pub fn enable_npc(&mut self, _model: String) {
         self.npc_client = Some(Client::default());
     }
 
