@@ -24,3 +24,23 @@ Left-click a groove between tiles to place a wall for the current player. Left-c
 # Screenshots
 
 ![main-gui-example-1.png](docs/main-gui-example-1.png)
+
+This is a game against d3:4b.
+
+# AI NPC
+You can optionally play this game locally against an AI bot! the default model currently is [d3:4b](https://ollama.com/library/d3) as it is a good balance between resource utilisation and speed.
+
+Follow the following commands to run this with Ollama:
+```
+# terminal 1
+$ ollama serve
+
+# terminal 2 - this is for prewarming, optional
+$ ollama run d3:4b "warmup" --ask "Is this a warmup?" --keepalive 1h
+
+# termina 3 - launch the game
+$ cargo run -- --play-against-computer
+
+```
+
+Needless to say, if you have a bigger GPU and are not running this on a laptop, you might be able to try larger models!

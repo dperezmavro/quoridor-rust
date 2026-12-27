@@ -1,6 +1,8 @@
+use crate::core::mv::PREFIX_WALL;
 use crate::core::orientation::Orientation;
 use crate::core::placement::Placement;
 use serde::{Deserialize, Serialize};
+use std::fmt::Display;
 
 /// Walls are used for walling player movement.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
@@ -36,6 +38,24 @@ impl Wall {
                     && self.placement.lane.abs_diff(w.placement.tile) == 0
             }
         }
+    }
+}
+
+impl Display for Wall {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let mut res: String = String::from(PREFIX_WALL);
+        match self.orientation {
+            Orientation::Horizontal => {
+                res.push_str("H_");
+            }
+            Orientation::Vertical => {
+                res.push_str("V_");
+            }
+        }
+        res.push_str(
+            format!("{}_{}", self.placement.tile, self.placement.lane).as_str(),
+        );
+        f.write_str(res.as_str())
     }
 }
 

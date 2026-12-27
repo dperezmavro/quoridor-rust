@@ -50,4 +50,10 @@ mod tests {
         assert_eq!(PlayerId::One, 0u8.try_into().unwrap());
         assert_eq!(PlayerId::Two, 1u8.try_into().unwrap());
     }
+
+    #[test]
+    #[should_panic(expected = "Invalid player id: 3")]
+    fn test_panics_on_bad_u8() {
+        let _pid: PlayerId = 3u8.try_into().unwrap();
+    }
 }

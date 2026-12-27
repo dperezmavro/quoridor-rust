@@ -9,3 +9,6 @@ pub mod ui_handler;
 mod text_panel;
 /// Module that has all the UI interaction and drawing code
 pub mod utils;
+
+#[allow(clippy::module_inception)]
+pub mod ui;

@@ -23,6 +23,13 @@ impl Position {
         false
     }
 
+    pub fn label(&self) -> (String, String) {
+        (
+            format!("move_{}_{}", self.x, self.y),
+            format!("Move to ({}, {}).", self.x, self.y),
+        )
+    }
+
     pub fn is_x_aligned(&self, p: &Position) -> bool {
         self.x == p.x
     }

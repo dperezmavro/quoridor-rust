@@ -11,6 +11,7 @@ pub trait UIHandler {
         &self,
         remaining_walls: (usize, usize),
         scores: (usize, usize),
+        ai_thinking: String,
     );
 
     /// Returns the mouse's x,y coordinates

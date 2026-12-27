@@ -2,9 +2,24 @@ BINDIR="bin/"
 WASM_DIR="${BINDIR}/wasm"
 ASSET_DIR="${WASM_DIR}/assets"
 
+default:
+	make fmt
+	make lint
+	make test
+
+lint:
+	prek  run --all-files
+	cargo clippy --fix --allow-dirty
+
+fmt:
+	cargo fmt
+
 test:
-	#cargo test
+	cargo test
+
+test-cover:
 	cargo tarpaulin --out html
+
 
 bindir:
 	mkdir -p "${WASM_DIR}"
