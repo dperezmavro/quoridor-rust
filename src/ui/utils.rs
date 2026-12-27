@@ -15,7 +15,7 @@ use crate::ui::ui_handler::UIHandler;
 pub const WALL_WIDTH: f32 = 12.0;
 
 /// Size of border around the playable board
-const BORDER_WIDTH: f32 = 2.0;
+pub const BORDER_WIDTH: f32 = 2.0;
 
 /// Padding from the window's edges, in pixels.
 pub const PADDING: f32 = 50.0;
@@ -39,7 +39,7 @@ pub const GAME_GRID_BOX_START: f32 = PADDING;
 pub const NUM_GRID_LINES_PER_DIM: u8 = NUM_TILES - 1;
 
 /// Total length of the game grid
-const GAME_GRID_LEN: f32 = (TILE_SIZE * NUM_TILES as f32)
+pub const GAME_GRID_LEN: f32 = (TILE_SIZE * NUM_TILES as f32)
     + (NUM_GRID_LINES_PER_DIM as f32 * WALL_WIDTH);
 
 /// Total length of all the elements, including padding
@@ -58,7 +58,7 @@ pub const PLAYER_FINAL_SIZE: f32 = PLAYER_RADIUS - PLAYER_PADDING;
 pub const GAME_STATS_BOX_START: f32 = (2.0 * PADDING) + GAME_GRID_LEN;
 
 /// Constant for light red
-const LIGHT_RED: Color = Color::new(0.90, 0.16, 0.22, 0.70);
+pub const LIGHT_RED: Color = Color::new(0.90, 0.16, 0.22, 0.70);
 
 pub const LIGHT_BLUE: Color = Color { a: 0.7, ..BLUE };
 
@@ -123,93 +123,6 @@ pub const GRID_LINES_ARR: LazyCell<
 
     arr
 });
-
-/// Draws the base elements - backdrop, bounds and grid
-pub fn draw_game_grid_base(
-    lines: &LazyCell<[Rect; 2 * NUM_GRID_LINES_PER_DIM as usize]>,
-) {
-    draw_bounds();
-    draw_backdrop();
-    draw_grid_precomputed(lines);
-}
-
-/// Used for drawing player information
-pub fn draw_game_stats<T>(
-    uih: &T,
-    font: Option<&Font>,
-    wall_counts: (usize, usize),
-    score: (usize, usize),
-    ai_thinking: bool,
-) where
-    T: UIHandler,
-{
-    draw_rectangle(
-        GAME_STATS_BOX_START,
-        PADDING,
-        GAME_STATS_BOX_WIDTH,
-        GAME_GRID_LEN,
-        WHITE,
-    );
-
-    // let next_line_offset =
-    let mut tp = TextPanel::new(PADDING);
-
-    tp.draw_text(uih, font, TextHeading::H1, &vec!["game", "stats"]);
-
-    tp.draw_text(
-        uih,
-        font,
-        TextHeading::H3,
-        &vec![
-            "player 1",
-            format!("walls: {}", wall_counts.0).as_str(),
-            "player 2",
-            format!("walls: {}", wall_counts.1).as_str(),
-        ],
-    );
-
-    tp.draw_text(
-        uih,
-        font,
-        TextHeading::H2,
-        &vec!["Score", format!("{} - {}", score.0, score.1).as_str()],
-    );
-
-    if ai_thinking {
-        tp.draw_text(uih, font, TextHeading::H3, &vec!["d3..."]);
-    }
-}
-
-/// Draws the grid
-fn draw_grid_precomputed(
-    lines: &LazyCell<[Rect; 2 * NUM_GRID_LINES_PER_DIM as usize]>,
-) {
-    for v in lines.iter() {
-        draw_rectangle(v.x, v.y, v.w, v.h, WHITE);
-    }
-}
-
-/// Draws the backdrop
-fn draw_backdrop() {
-    draw_rectangle(
-        GAME_GRID_BOX_START,
-        GAME_GRID_BOX_START,
-        GAME_GRID_LEN,
-        GAME_GRID_LEN,
-        LIGHT_RED,
-    );
-}
-
-/// Draws the borders around the game grid
-fn draw_bounds() {
-    draw_rectangle(
-        GAME_GRID_BOX_START - BORDER_WIDTH,
-        GAME_GRID_BOX_START - BORDER_WIDTH,
-        GAME_GRID_LEN + BORDER_WIDTH + BORDER_WIDTH,
-        GAME_GRID_LEN + BORDER_WIDTH + BORDER_WIDTH,
-        LIGHTGRAY,
-    );
-}
 
 /// Get colour for each player
 pub fn player_colour(player_id: PlayerId) -> Color {
