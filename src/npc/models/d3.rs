@@ -22,7 +22,7 @@ impl Default for D3 {
 }
 
 impl Model for D3 {
-    fn model(&self) -> &str {
+    fn name(&self) -> &str {
         &self.model
     }
 

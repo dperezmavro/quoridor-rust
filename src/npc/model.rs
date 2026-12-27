@@ -4,7 +4,7 @@ use crate::core::position::Position;
 /// Trait to represent a model
 pub trait Model: Send + Sync {
     /// Returns the name of a model
-    fn model(&self) -> &str;
+    fn name(&self) -> &str;
 
     /// Returns a formatted JSON body for the particular model
     fn request_body(

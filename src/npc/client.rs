@@ -63,6 +63,10 @@ impl Client {
     pub fn url(&self) -> Url {
         self.config.endpoint()
     }
+
+    pub fn model(&self) -> &str {
+        self.config.model().name()
+    }
 }
 
 impl Default for Client {

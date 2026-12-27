@@ -12,7 +12,7 @@ const DEFAULT_ENDPOINT: &str = "http://localhost:11434/v1/systemone";
 impl Config {
     /// Returns the name of the model used in this config
     pub fn model_name(&self) -> &str {
-        self.model.model()
+        self.model.name()
     }
 
     /// Returns a URL object by parsing the string
