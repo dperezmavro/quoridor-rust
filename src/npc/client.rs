@@ -36,17 +36,21 @@ impl Client {
         let http = self.reqwest_cl.clone();
 
         self.runtime.spawn(async move {
-            println!("[*] Calling decision model with {body}");
+            println!("[*] Calling model");
             let response = http
                 .post(url)
                 .header("Content-Type", "application/json")
-                .body(body)
+                .body(body.clone())
                 .send()
                 .await
                 .expect("failed to execute request");
 
             if !response.status().is_success() {
-                panic!("request failed with {}", response.status());
+                panic!(
+                    "request failed with {} for message: {}",
+                    response.status(),
+                    body
+                );
             }
 
             response.text().await.expect("unable to read response")

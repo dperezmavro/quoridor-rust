@@ -2,21 +2,25 @@ use crate::core::mv::Move;
 use crate::core::position::Position;
 use crate::npc::model::Model;
 use crate::npc::models::template;
+use reqwest::Url;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
-const DEFAULT_MODEL: &str = "d3:4b";
+const MODEL: &str = "d3:4b";
+const ENDPOINT: &str = "http://localhost:11434/v1/systemone";
 
 /// Instance of d3
 /// <https://ollama.com/library/d3>
 pub struct D3 {
     model: String,
+    endpoint: Url,
 }
 
 impl Default for D3 {
     fn default() -> Self {
         Self {
-            model: String::from(DEFAULT_MODEL),
+            model: String::from(MODEL),
+            endpoint: ENDPOINT.parse().expect("invalid endpoint"),
         }
     }
 }
@@ -24,6 +28,10 @@ impl Default for D3 {
 impl Model for D3 {
     fn name(&self) -> &str {
         &self.model
+    }
+
+    fn endpoint(&self) -> Url {
+        self.endpoint.clone()
     }
 
     fn request_body(

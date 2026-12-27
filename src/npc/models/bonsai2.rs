@@ -2,21 +2,25 @@ use crate::core::mv::Move;
 use crate::core::position::Position;
 use crate::npc::model::Model;
 use crate::npc::models::template;
+use reqwest::Url;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-const DEFAULT_MODEL: &str = "bonsai-2:9b";
+const MODEL: &str = "bonsai-2:9b";
+const ENDPOINT: &str = "http://localhost:11434/api/chat";
 
 /// Instance of bonsai2
 /// <https://ollama.com/library/bonsai-2>
 pub struct Bonsai2 {
     model: String,
+    endpoint_url: Url,
 }
 
 impl Default for Bonsai2 {
     fn default() -> Self {
         Self {
-            model: String::from(DEFAULT_MODEL),
+            model: String::from(MODEL),
+            endpoint_url: Url::parse(ENDPOINT).expect("invalid endpoint URL"),
         }
     }
 }
@@ -24,6 +28,10 @@ impl Default for Bonsai2 {
 impl Model for Bonsai2 {
     fn name(&self) -> &str {
         &self.model
+    }
+
+    fn endpoint(&self) -> Url {
+        self.endpoint_url.clone()
     }
 
     fn request_body(
@@ -54,7 +62,8 @@ impl Model for Bonsai2 {
                 Bonsai2Message {
                     role: Bonsai2Role::User,
                     content: format!(
-                        "Available actions:\n{options_text}\n\
+                        "Available actions:\n
+                        {options_text}\n
                          Which action gives Player_2 the best chance of winning the game? \
                          Reply with the action label in `best_action`."
                     ),
@@ -65,6 +74,7 @@ impl Model for Bonsai2 {
             think: false,
             options: Bonsai2Options::default(),
         };
+
         serde_json::to_string(&query).expect("unable to serialise query")
     }
 
@@ -76,9 +86,6 @@ impl Model for Bonsai2 {
         let answer: Bonsai2Answer =
             serde_json::from_str(&response.message.content)
                 .expect("model content is not valid JSON for the schema");
-
-        println!("[*] Model response: {answer:?}");
-
         Move::from(answer.best_action)
     }
 }
