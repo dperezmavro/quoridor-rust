@@ -54,10 +54,16 @@ where
         }
     }
 
-    fn draw_game_board(&self, turn: PlayerId, walls: &Vec<Wall>) {
+    fn draw_game_board(
+        &self,
+        turn: PlayerId,
+        walls: &Vec<Wall>,
+        ai_thinking: bool,
+    ) {
         self.ui_handler.draw_game_base(
             self.game_rounds_state.game.player_wall_counts(),
             self.game_rounds_state.scores(),
+            ai_thinking,
         );
 
         // draw players
@@ -91,7 +97,7 @@ where
         loop {
             let turn = self.game_rounds_state.game.get_player_turn();
 
-            self.draw_game_board(turn, &walls);
+            self.draw_game_board(turn, &walls, false);
 
             if let Some(client) = &self.npc_client
                 && turn == PlayerId::Two
@@ -145,7 +151,7 @@ where
 
                 // This is to stop the UI glitching
                 while !move_handle.is_finished() {
-                    self.draw_game_board(PlayerId::Two, &walls);
+                    self.draw_game_board(PlayerId::Two, &walls, true);
                     self.ui_handler.next_frame().await;
                 }
 
@@ -243,7 +249,7 @@ mod tests {
     use crate::core::player::Player;
     use crate::core::player_id::PlayerId;
     use macroquad::prelude::{TextParams, Vec2};
-    use macroquad::{color::Color, math, text};
+    use macroquad::{color::Color, text};
     use std::cell::RefCell;
     use std::collections::VecDeque;
     use std::io::Write;
@@ -265,6 +271,7 @@ mod tests {
             &self,
             _remaining_walls: (usize, usize),
             _scores: (usize, usize),
+            _ai_thinking: bool,
         ) {
         }
 

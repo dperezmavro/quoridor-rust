@@ -1,12 +1,10 @@
 use std::cell::LazyCell;
 
-use macroquad::math;
 use macroquad::prelude::*;
 
 use crate::core::grid::NUM_TILES;
 use crate::core::orientation::Orientation;
 use crate::core::placement::Placement;
-use crate::core::player::Player;
 use crate::core::player_id::PlayerId;
 use crate::core::position::Position;
 use crate::core::wall::Wall;
@@ -32,13 +30,13 @@ const PLAYER_PADDING: f32 = 3.0;
 pub const TILE_SIZE: f32 = WALL_WIDTH * 5.0;
 
 /// How big to draw the players
-const PLAYER_RADIUS: f32 = TILE_SIZE / 2.0;
+pub const PLAYER_RADIUS: f32 = TILE_SIZE / 2.0;
 
 /// Where the game grid starts
 pub const GAME_GRID_BOX_START: f32 = PADDING;
 
 /// Number of grid lines - dynamic to the grid
-const NUM_GRID_LINES_PER_DIM: u8 = NUM_TILES - 1;
+pub const NUM_GRID_LINES_PER_DIM: u8 = NUM_TILES - 1;
 
 /// Total length of the game grid
 const GAME_GRID_LEN: f32 = (TILE_SIZE * NUM_TILES as f32)
@@ -54,7 +52,7 @@ pub const SCREEN_WIDTH: u16 = TOTAL_LEN as u16;
 pub const SCREEN_HEIGHT: u16 = PADDING as u16 * 2 + GAME_GRID_LEN as u16;
 
 /// Player's final size
-const PLAYER_FINAL_SIZE: f32 = PLAYER_RADIUS - PLAYER_PADDING;
+pub const PLAYER_FINAL_SIZE: f32 = PLAYER_RADIUS - PLAYER_PADDING;
 
 /// Where the game display box starts
 pub const GAME_STATS_BOX_START: f32 = (2.0 * PADDING) + GAME_GRID_LEN;
@@ -62,11 +60,11 @@ pub const GAME_STATS_BOX_START: f32 = (2.0 * PADDING) + GAME_GRID_LEN;
 /// Constant for light red
 const LIGHT_RED: Color = Color::new(0.90, 0.16, 0.22, 0.70);
 
-const LIGHT_BLUE: Color = Color { a: 0.7, ..BLUE };
+pub const LIGHT_BLUE: Color = Color { a: 0.7, ..BLUE };
 
-const LIGHT_GREEN: Color = Color { a: 0.7, ..LIME };
+pub const LIGHT_GREEN: Color = Color { a: 0.7, ..LIME };
 
-const LIGHT_YELLOW: Color = Color { a: 0.6, ..YELLOW };
+pub const LIGHT_YELLOW: Color = Color { a: 0.6, ..YELLOW };
 
 /// Describes what the mouse is hovering over.
 #[derive(Debug, Clone, PartialEq)]
@@ -101,29 +99,30 @@ pub fn window_conf() -> Conf {
     clippy::declare_interior_mutable_const,
     reason = "This is an optimisation to allow pre-computing grids only once"
 )]
-const GRID_LINES_ARR: LazyCell<[Rect; 2 * NUM_GRID_LINES_PER_DIM as usize]> =
-    LazyCell::new(|| {
-        let mut arr: [Rect; 2 * NUM_GRID_LINES_PER_DIM as usize] =
-            [Rect::default(); 2 * NUM_GRID_LINES_PER_DIM as usize];
-        for x in 0..NUM_GRID_LINES_PER_DIM {
-            let base_offset: f32 =
-                (x + 1) as f32 * TILE_SIZE + (x as f32 * WALL_WIDTH);
-            arr[x as usize * 2] = Rect {
-                x: PADDING + base_offset,
-                y: PADDING,
-                w: WALL_WIDTH,
-                h: GAME_GRID_LEN,
-            };
-            arr[(x as usize * 2) + 1] = Rect {
-                x: PADDING,
-                y: PADDING + base_offset,
-                w: GAME_GRID_LEN,
-                h: WALL_WIDTH,
-            };
-        }
+pub const GRID_LINES_ARR: LazyCell<
+    [Rect; 2 * NUM_GRID_LINES_PER_DIM as usize],
+> = LazyCell::new(|| {
+    let mut arr: [Rect; 2 * NUM_GRID_LINES_PER_DIM as usize] =
+        [Rect::default(); 2 * NUM_GRID_LINES_PER_DIM as usize];
+    for x in 0..NUM_GRID_LINES_PER_DIM {
+        let base_offset: f32 =
+            (x + 1) as f32 * TILE_SIZE + (x as f32 * WALL_WIDTH);
+        arr[x as usize * 2] = Rect {
+            x: PADDING + base_offset,
+            y: PADDING,
+            w: WALL_WIDTH,
+            h: GAME_GRID_LEN,
+        };
+        arr[(x as usize * 2) + 1] = Rect {
+            x: PADDING,
+            y: PADDING + base_offset,
+            w: GAME_GRID_LEN,
+            h: WALL_WIDTH,
+        };
+    }
 
-        arr
-    });
+    arr
+});
 
 /// Draws the base elements - backdrop, bounds and grid
 pub fn draw_game_grid_base(
@@ -175,121 +174,9 @@ pub fn draw_game_stats<T>(
         TextHeading::H2,
         &vec!["Score", format!("{} - {}", score.0, score.1).as_str()],
     );
-}
 
-pub struct Ui {
-    font: Font,
-    grid_lines: LazyCell<[Rect; 2 * NUM_GRID_LINES_PER_DIM as usize]>,
-}
-
-impl UIHandler for Ui {
-    async fn new() -> Self {
-        let font = load_ttf_font("./assets/digital-7.ttf")
-            .await
-            .expect("unable to load font");
-        Ui {
-            font,
-            grid_lines: GRID_LINES_ARR,
-        }
-    }
-
-    fn draw_game_base(
-        &self,
-        remaining_walls: (usize, usize),
-        scores: (usize, usize),
-    ) {
-        clear_background(GRAY);
-
-        // draws borders, grid, padding and
-        draw_game_grid_base(&self.grid_lines);
-
-        draw_game_stats(self, Some(&self.font), remaining_walls, scores, false);
-    }
-
-    /// Updates the text to indicate if the NPC is thinking
-    fn update_npc_state(&mut self, thinking: bool) {
-        // TODO (dio): fix this
-        if thinking {
-        } else {
-        }
-    }
-
-    fn mouse_position(&self) -> (f32, f32) {
-        mouse_position()
-    }
-
-    fn is_mouse_button_pressed(&self) -> bool {
-        is_mouse_button_pressed(MouseButton::Left)
-    }
-
-    async fn next_frame(&self) {
-        next_frame().await
-    }
-
-    /// Draws a circle representing a player on the grid
-    fn draw_player(&self, p: &Player, highlight: bool) {
-        let x = p.position.x;
-        let y = p.position.y;
-        let color = match p.id {
-            PlayerId::One => {
-                if highlight {
-                    LIGHT_YELLOW
-                } else {
-                    YELLOW
-                }
-            }
-            PlayerId::Two => {
-                if highlight {
-                    LIGHT_BLUE
-                } else {
-                    BLUE
-                }
-            }
-        };
-
-        if highlight {
-            draw_tile_at(p.position);
-        }
-
-        self.draw_circle(
-            GAME_GRID_BOX_START
-                + ((x as f32) * (TILE_SIZE + WALL_WIDTH))
-                + PLAYER_RADIUS,
-            GAME_GRID_BOX_START
-                + ((y as f32) * (TILE_SIZE + WALL_WIDTH))
-                + PLAYER_RADIUS,
-            PLAYER_FINAL_SIZE,
-            color,
-        );
-    }
-
-    fn draw_rectangle(&self, x: f32, y: f32, w: f32, h: f32, color: Color) {
-        draw_rectangle(x, y, w, h, color);
-    }
-
-    fn draw_circle(&self, x: f32, y: f32, r: f32, color: Color) {
-        draw_circle(x, y, r, color);
-    }
-
-    fn draw_text_ex(
-        &self,
-        text: impl AsRef<str>,
-        x: f32,
-        y: f32,
-        params: TextParams,
-    ) {
-        draw_text_ex(text, x, y, params);
-    }
-
-    fn get_text_center(
-        &self,
-        text: impl AsRef<str>,
-        font: Option<&Font>,
-        font_size: u16,
-        font_scale: f32,
-        rotation: f32,
-    ) -> math::Vec2 {
-        get_text_center(text, font, font_size, font_scale, rotation)
+    if ai_thinking {
+        tp.draw_text(uih, font, TextHeading::H3, &vec!["d3..."]);
     }
 }
 
@@ -311,17 +198,6 @@ fn draw_backdrop() {
         GAME_GRID_LEN,
         LIGHT_RED,
     );
-}
-
-/// Used for highlighting tiles
-fn draw_tile_at(p: Position) {
-    draw_rectangle(
-        PADDING + (p.x as f32 * (WALL_WIDTH + TILE_SIZE)),
-        PADDING + (p.y as f32 * (WALL_WIDTH + TILE_SIZE)),
-        TILE_SIZE,
-        TILE_SIZE,
-        WHITE,
-    )
 }
 
 /// Draws the borders around the game grid

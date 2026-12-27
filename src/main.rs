@@ -10,8 +10,8 @@ mod ui;
 use crate::game_launcher::GameLauncher;
 use crate::save_file::SaveFileManager;
 use crate::ui::ui_handler::UIHandler;
-use crate::ui::utils::Ui;
 use crate::ui::utils::window_conf;
+use ui::ui::Ui;
 
 #[macroquad::main(window_conf)]
 async fn main() {
