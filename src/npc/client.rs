@@ -15,47 +15,48 @@ pub struct Client {
 impl Client {
     /// Asks the model for the next move
     /// # Panics
-    /// This will panic if there is a failure
-    /// when performing the request
-    pub async fn ask_model(
+    /// The request task panics if the request fails; awaiting the handle
+    /// then returns an error.
+    pub fn ask_model(
         &self,
-        move_options: Vec<Move>,
+        move_options: &[Move],
         p1_pos: Position,
         p2_pos: Position,
-        move_history: Vec<Move>,
-    ) -> JoinHandle<Move> {
-        self.runtime.spawn(async move {
-            let body = self.config.model().request_body(
-                move_options,
-                p1_pos,
-                p2_pos,
-                move_history,
-            );
-            println!("[*] Calling decision model with {}", body);
-            let req = self
-                .reqwest_cl
-                .post(self.config.endpoint())
-                .body(body)
-                .header("Content-Type", "application/json")
-                .build()
-                .expect("Failed to build request");
+        move_history: &[Move],
+    ) -> JoinHandle<String> {
+        // Everything the task needs is prepared here, as owned values,
+        // so the task borrows nothing from `self` or the caller.
+        let body = self.config.model().request_body(
+            move_options,
+            &p1_pos,
+            &p2_pos,
+            move_history,
+        );
+        let url = self.config.endpoint();
+        let http = self.reqwest_cl.clone();
 
-            let response = self
-                .reqwest_cl
-                .execute(req)
+        self.runtime.spawn(async move {
+            println!("[*] Calling decision model with {body}");
+            let response = http
+                .post(url)
+                .header("Content-Type", "application/json")
+                .body(body)
+                .send()
                 .await
-                .expect("Failed to execute req");
+                .expect("failed to execute request");
 
             if !response.status().is_success() {
-                panic!("Failed to request {}", response.status());
+                panic!("request failed with {}", response.status());
             }
 
-            crate::core::mv::Move::PlayerAdvance(Position{x:1, y:1})
-
-            // self.config.model().parse_response(
-            //     response.text().await.expect("unable to parse response").as_str(),
-            // )
+            response.text().await.expect("unable to read response")
         })
+    }
+
+    /// Turns the model's raw response into a move.
+    #[must_use]
+    pub fn parse_move(&self, response: &str) -> Move {
+        self.config.model().parse_response(response)
     }
 
     /// Convenience function to get formatted URL
@@ -69,7 +70,7 @@ impl Default for Client {
         Self {
             config: Config::default(),
             reqwest_cl: reqwest::Client::new(),
-            runtime: Builder::new_current_thread()
+            runtime: Builder::new_multi_thread()
                 .worker_threads(1)
                 .enable_all()
                 .build()

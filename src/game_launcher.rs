@@ -152,22 +152,21 @@ where
                     }
                 }
 
-                let move_handle = client
-                    .ask_model(
-                        player_2_options,
-                        self.game_rounds_state.game.p1.position,
-                        self.game_rounds_state.game.p2.position,
-                        vec![],
-                        // history.iter().clone_into(),
-                    )
-                    .await;
+                let move_handle = client.ask_model(
+                    &player_2_options,
+                    self.game_rounds_state.game.p1.position,
+                    self.game_rounds_state.game.p2.position,
+                    &[],
+                    // &history,
+                );
 
                 // This is to stop the UI glitching
                 while !move_handle.is_finished() {
                     self.ui_handler.next_frame().await;
                 }
 
-                let m: Move = move_handle.await.expect("Failed to get move");
+                let response = move_handle.await.expect("Failed to get move");
+                let m: Move = client.parse_move(&response);
 
                 if !self.game_rounds_state.game.process_move(&m) {
                     panic!("unable to process move {:?}", m);
