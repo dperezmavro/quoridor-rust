@@ -22,7 +22,7 @@ where
 {
     load_file: Option<String>,
     ui_handler: T,
-    sfm: SaveFileManager,
+    save_file_manager: SaveFileManager,
     game_rounds_state: GameRoundsState,
     npc_client: Option<Client>,
 }
@@ -35,7 +35,7 @@ where
         GameLauncher {
             load_file: None,
             ui_handler,
-            sfm,
+            save_file_manager: sfm,
             game_rounds_state: GameRoundsState::new(),
             npc_client: None,
         }
@@ -45,32 +45,13 @@ where
         self.npc_client = Some(Client::default());
     }
 
-    pub fn new_from_file(
-        ui_handler: T,
-        sfm: SaveFileManager,
-        file: String,
-    ) -> GameLauncher<T> {
-        GameLauncher {
-            load_file: Some(file),
-            ui_handler,
-            sfm,
-            game_rounds_state: GameRoundsState::new(),
-            npc_client: None,
-        }
-    }
-
     /// Function to set-up running the game loop
-    pub fn setup(&mut self) {
-        // default initialisation
-        let mut grs: GameRoundsState = GameRoundsState::new();
-
-        if let Some(file) = self.load_file.take() {
-            println!("[+] Loading game from {file}");
-            let sf = self.sfm.load_file(file);
-            grs = sf.to_game_round_state();
+    pub fn load_game_from_file(&mut self, file: String) {
+        self.load_file = Some(file);
+        if let Some(load_file) = self.load_file.take() {
+            let safe_file = self.save_file_manager.load_file(load_file);
+            self.game_rounds_state = safe_file.to_game_round_state();
         }
-
-        self.game_rounds_state = grs;
     }
 
     /// Entry point for game starting
@@ -156,13 +137,12 @@ where
                     &player_2_options,
                     self.game_rounds_state.game.p1.position,
                     self.game_rounds_state.game.p2.position,
-                    &[],
-                    // &history,
+                    &history,
                 );
 
                 // This is to stop the UI glitching
                 while !move_handle.is_finished() {
-                    self.ui_handler.next_frame().await;
+                    // self.ui_handler.next_frame().await;
                 }
 
                 let response = move_handle.await.expect("Failed to get move");
@@ -248,7 +228,7 @@ where
     fn drop(&mut self) {
         println!(
             "Game launcher dropped, saving file: {}",
-            self.sfm.save_file(&self.game_rounds_state)
+            self.save_file_manager.save_file(&self.game_rounds_state)
         );
     }
 }
@@ -372,7 +352,7 @@ mod tests {
 
         let sfm = SaveFileManager::new();
         let mut gl = GameLauncher::new(mui, sfm);
-        gl.setup();
+        // gl.load_game_from_file();
         gl.run().await;
     }
 
@@ -402,9 +382,8 @@ mod tests {
             .write_all(state.as_bytes())
             .expect("unable to write");
 
-        let mut gl =
-            GameLauncher::new_from_file(mui, sfm, String::from(save_file));
-        gl.setup();
+        let mut gl = GameLauncher::new(mui, sfm);
+        gl.load_game_from_file(String::from(save_file));
         assert_eq!(4, gl.game_rounds_state.game.p1.position.x);
         assert_eq!(1, gl.game_rounds_state.game.p1.position.y);
 
@@ -443,7 +422,7 @@ mod tests {
             npc_client: None,
             game_rounds_state: grs,
             load_file: None,
-            sfm: SaveFileManager::new(),
+            save_file_manager: SaveFileManager::new(),
         };
         assert_eq!(PlayerId::Two, gl.game_loop((0, 0)).await);
     }
@@ -478,7 +457,7 @@ mod tests {
             npc_client: None,
             game_rounds_state: grs,
             load_file: None,
-            sfm: SaveFileManager::new(),
+            save_file_manager: SaveFileManager::new(),
         };
         assert_eq!(PlayerId::Two, gl.game_loop((0, 0)).await);
     }
@@ -514,7 +493,7 @@ mod tests {
             npc_client: None,
             game_rounds_state: grs,
             load_file: None,
-            sfm: SaveFileManager::new(),
+            save_file_manager: SaveFileManager::new(),
         };
         assert_eq!(PlayerId::Two, gl.game_loop((0, 0)).await);
     }
@@ -542,7 +521,6 @@ mod tests {
 
         let sfm = SaveFileManager::new();
         let mut gl = GameLauncher::new(mui, sfm);
-        gl.setup();
         gl.run().await;
     }
 }

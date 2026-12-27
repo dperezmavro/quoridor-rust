@@ -18,19 +18,15 @@ async fn main() {
     let q_cli = cli::parse();
     let ui: Ui = Ui::new().await;
     let sfm = SaveFileManager::new();
-    let mut game_launcher: GameLauncher<Ui>;
+    let mut game_launcher: GameLauncher<Ui> = GameLauncher::new(ui, sfm);
 
     if let Some(file) = q_cli.load_file {
-        game_launcher = GameLauncher::new_from_file(ui, sfm, file);
-    } else {
-        game_launcher = GameLauncher::new(ui, sfm);
+        game_launcher.load_game_from_file(file)
     }
 
     if q_cli.play_against_computer {
         game_launcher.enable_npc()
     }
-
-    game_launcher.setup();
 
     loop {
         game_launcher.run().await;
