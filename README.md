@@ -32,15 +32,19 @@ You can optionally play this game locally against an AI bot! The default model c
 
 ## Supported models
 - d3:4b
+- d3:2b
 - bonsai-2:9b
+- bonsai-2:27b
 
 Pull them with
 ```
 ollama pull bonsai-2:9b
+ollama pull bonsai-2:27b
+ollama pull d3:2b
 ollama pull d3:4b
 ```
 
-Bonsai is better at this game than d3.
+Bonsai is better at this game than d3, but d3 is much faster.
 
 ##
 
@@ -49,7 +53,7 @@ Follow the following commands to run this with Ollama:
 # terminal 1
 $ ollama serve
 
-# terminal 2 - this is for prewarming, optional
+# terminal 2 - this is for prewarming, optional, applies to d3
 $ ollama run d3:4b "warmup" --ask "Is this a warmup?" --keepalive 1h
 
 # termina 3 - launch the game

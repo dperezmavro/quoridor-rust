@@ -151,9 +151,11 @@ where
 
                 // This is to stop the UI glitching
                 while !move_handle.is_finished() {
-                    let status_str: String = String::from("D3 thinking");
-
-                    self.draw_game_board(PlayerId::Two, &walls, status_str);
+                    self.draw_game_board(
+                        PlayerId::Two,
+                        &walls,
+                        String::from("LLM thinking"),
+                    );
                     self.ui_handler.next_frame().await;
                 }
 
